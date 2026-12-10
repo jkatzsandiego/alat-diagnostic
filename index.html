@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALAT diagnostic test</title>
+<meta name="claude:search" content="A 30-question practice diagnostic for the AALAS Assistant Laboratory Animal Technician (ALAT) exam. You answer one multiple-choice question at a time, then get a score broken down by topic, a readiness rating and a review of every missed question. Styled like a lab cage card, with a copyable results summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, encouraging; a working test, not a poster.
+   IDEA: the vivarium cage card - every question is a card clipped to a cage.
+   PICTURE: the live question card itself, large, with a card-holder tab.
+   COLOUR and TYPE: white, deep lab teal, cage-card yellow header; Atkinson Hyperlegible + Barlow Condensed labels.
+   LAYOUT: one column, card centred, progress rail above, results as ruled topic rows. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0e1617);--card:light-dark(#fff,#162224);--ink:light-dark(#122022,#e7eeee);--soft:light-dark(#566668,#9fb1b3);--teal:light-dark(#0b5d63,#5cc2c8);--yel:light-dark(#ffd84a,#e8c33a);--line:light-dark(#d5dddd,#2a3a3c);--good:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible,label:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:clamp(32px,6vw,46px)}
+.top p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.meta{font-size:14px;color:var(--soft);white-space:nowrap}
+.rail{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:22px}
+.rail i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+</style>
+<header class="top">
+  <div><h1>ALAT diagnostic test</h1><p>30 practice questions across the five main ALAT topic areas</p></div>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="rail" aria-hidden="true"><i id="bar"></i></div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);overflow:hidden;position:relative}
+.card::before{content:"";position:absolute;top:0;left:50%;width:64px;height:10px;margin-left:-32px;background:var(--line);border-radius:0 0 8px 8px}
+.ch{background:var(--yel);color:#1c1a08;padding:18px 20px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:600}
+.cb{padding:20px}
+.q{font-size:clamp(19px,2.6vw,22px);font-weight:700;margin:0 0 16px;line-height:1.35}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--teal)}
+.opt input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--teal);flex:none}
+.opt.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--teal);background:transparent;color:var(--teal);padding:0 20px;font-weight:700}
+.btn.pri{background:var(--teal);color:var(--card)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.intro li{margin-bottom:6px}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+</style>
+<section id="start" class="card">
+  <div class="ch"><span>Before you start</span><span>About 30 minutes</span></div>
+  <div class="cb intro">
+    <ul>
+      <li>One question at a time. Pick the best answer. You can go back and change answers.</li>
+      <li>Answers are revealed at the end, like the real exam.</li>
+      <li>The real exam is reported to be about 1 minute per question. A timer shows your pace.</li>
+      <li>At the end you get a score for each topic, so you know where to focus your studying.</li>
+    </ul>
+    <p class="note">These are practice questions written from the topics in the 2018 ALAT Training Manual. They are not official AALAS questions. Your progress saves in this browser.</p>
+    <div class="nav"><span></span><button class="btn pri" id="go">Start the test</button></div>
+  </div>
+</section>
+
+<section id="quiz" class="card hide" aria-live="polite">
+  <div class="ch"><span id="qn"></span><span id="qd"></span></div>
+  <div class="cb">
+    <p class="q" id="qt"></p>
+    <div id="opts" role="radiogroup"></div>
+    <div class="nav">
+      <button class="btn" id="prev">Back</button>
+      <button class="btn pri" id="next">Next</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.score{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(64px,14vw,96px);font-weight:700;line-height:1;color:var(--teal)}
+.verdict{font-weight:700;font-size:20px;margin:0}
+.rows{margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 64px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px}
+.pct{text-align:right;font-weight:700;white-space:nowrap}
+.miss{border-top:1px solid var(--line);padding:14px 0}
+.miss .tag{font-size:13px;color:var(--soft)}
+.miss p{margin:4px 0}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+h2{font-size:28px;margin:28px 0 8px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 56px}.row .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="res" class="hide">
+  <div class="card"><div class="ch"><span>Results</span><span id="rt"></span></div>
+    <div class="cb">
+      <div class="score"><div class="big" id="rp"></div><div><p class="verdict" id="rv"></p><p class="note" id="rn" style="margin-top:4px"></p></div></div>
+      <div class="rows" id="rows"></div>
+      <div class="nav"><button class="btn" id="again">Retake the test</button><button class="btn pri" id="copy">Copy results to send</button></div>
+      <p class="note" id="cmsg"></p>
+    </div>
+  </div>
+  <h2>Questions to review</h2>
+  <div id="review"></div>
+  <p class="note">The real ALAT passing standard has not been confirmed from AALAS. Aim for 80% or higher on practice tests before applying.</p>
+</section>
+
+</div>
+<script>
+{
+const D={bio:"Species biology",hus:"Husbandry and environment",san:"Sanitation and facility operations",hea:"Health and welfare",reg:"Regulations, ethics and safety"};
+const Q=[
+["bio","Which species requires vitamin C in its diet because it cannot make its own?",["Rat","Mouse","Guinea pig","Hamster"],2,"Guinea pigs, like humans, cannot make vitamin C. Without it in the diet they develop scurvy."],
+["bio","Which organ does the rat lack?",["Gallbladder","Spleen","Thymus","Appendix"],0,"Rats have no gallbladder. Bile flows from the liver straight into the small intestine."],
+["bio","Rabbits eat soft fecal pellets made in the cecum, usually at night. This normal behavior is called:",["Barbering","Pica","Hoarding","Cecotrophy (coprophagy)"],3,"Eating cecotropes gives rabbits B vitamins and protein made by gut bacteria. It is normal and necessary."],
+["bio","Mice are most active during which part of the day?",["Early morning light","The dark period","Midday","Activity is the same all day"],1,"Mice are nocturnal. They do most of their eating, drinking and moving during the dark period."],
+["bio","What is the typical gestation period of a laboratory mouse?",["10 to 12 days","28 to 32 days","19 to 21 days","59 to 72 days"],2,"Mice gestate about 19 to 21 days. About 28 to 32 days fits rabbits, and 59 to 72 days fits guinea pigs."],
+["bio","Which statement about rats is true?",["They cannot vomit","They sweat through their paws to cool off","They are active mainly in daylight","They need dietary vitamin C"],0,"Rats cannot vomit. This matters for dosing and for why fasting is rarely needed before anesthesia in rodents."],
+["hus","What relative humidity range does the Guide for the Care and Use of Laboratory Animals recommend for animal rooms?",["10 to 20%","30 to 70%","75 to 90%","Humidity does not need to be controlled"],1,"The Guide recommends relative humidity of 30 to 70% for most lab animal rooms."],
+["hus","What light cycle is most commonly used in rodent rooms?",["24 hours of light","24 hours of dark","12 hours light, 12 hours dark","18 hours light, 6 hours dark"],2,"A 12:12 light/dark cycle is the most common. Light leaks during the dark period can disrupt breeding and research."],
+["hus","A dominant mouse chews the fur and whiskers of its cagemates. This is called:",["Barbering","Molting","Ringtail","Alopecia from mites only"],0,"Barbering is hair or whisker chewing by a dominant mouse. The barber usually keeps a full coat."],
+["hus","Why do mice need nesting material?",["Only to absorb urine","To keep feed dry","It is required only for breeding cages","Warmth (thermoregulation) and normal nest-building behavior"],3,"Nesting material lets mice build nests to stay warm and perform natural behavior. Standard rooms are cooler than mice prefer."],
+["hus","What does the filter top on a microisolator cage do?",["Keeps the cage at a set temperature","Reduces airborne contaminants moving into or out of the cage","Provides extra feed storage","Blocks all light"],1,"The filter top keeps airborne particles and germs from passing between the cage and the room. Open these cages only in a change station or biosafety cabinet."],
+["hus","How should bags of animal feed be stored?",["Directly on the floor of the animal room","Off the floor on racks or pallets, in a cool, dry, pest-free area","In the cage-wash area to stay warm","Open, so they stay fresh"],1,"Feed is stored off the floor in a cool, dry, vermin-free area, and used within its shelf life."],
+["san","For sanitization, the final rinse in a mechanical cage washer should reach at least:",["120°F (49°C)","143°F (62°C)","250°F (121°C)","180°F (82°C)"],3,"The Guide cites a final rinse of 180°F (82.2°C). 250°F (121°C) is a typical autoclave temperature."],
+["san","A standard autoclave (steam sterilizer) cycle runs at about:",["121°C (250°F)","82°C (180°F)","100°C (212°F)","60°C (140°F)"],0,"Autoclaves commonly run at 121°C (250°F) under pressure. Pressurized steam reaches temperatures that boiling water cannot."],
+["san","In a barrier facility, people and supplies should generally move:",["From dirty areas to clean areas","Either way if hands are washed","From clean areas to dirty areas","Only through the cage-wash area"],2,"Traffic flows clean to dirty, so contaminants are not carried into clean areas."],
+["san","What is the difference between sanitization and sterilization?",["They mean the same thing","Sterilization destroys all microorganisms, including spores; sanitization reduces them to safe levels","Sanitization destroys spores; sterilization does not","Sterilization only removes visible dirt"],1,"Sterilization kills everything, including bacterial spores. Sanitization lowers microorganisms to an acceptable level."],
+["san","Autoclave tape on a package changes color. What does that prove?",["The package was exposed to heat, not that it is sterile","The contents are sterile","The package is safe to open anywhere","The autoclave passed its biological test"],0,"Tape only shows heat exposure. Biological indicators (spore tests) are used to confirm a cycle actually sterilizes."],
+["san","Why must surfaces be cleaned before a disinfectant is applied?",["Disinfectants only work on dry surfaces","Cleaning is optional if you use more disinfectant","Organic matter like feces and bedding can block or inactivate the disinfectant","Cleaning makes the disinfectant last longer in the bottle"],2,"Organic material shields germs and can inactivate many disinfectants. Clean first, then disinfect."],
+["hea","A mouse is hunched with its fur standing up (piloerection). This most likely means:",["It is a normal resting posture","It is sick, in pain or stressed, and should be reported","It is about to give birth","It is too hot"],1,"Hunched posture and piloerection are classic signs of illness, pain or stress in rodents. Report them to veterinary staff."],
+["hea","Red-brown staining around a rat's eyes and nose is usually:",["Dried blood from a fight","Normal coloring","Porphyrin staining from tears, often a sign of stress or illness","Food dye"],2,"Rats secrete porphyrin, a red pigment, in tears. Increased staining (chromodacryorrhea) signals stress or disease."],
+["hea","Nude mice are hairless and immunodeficient because they lack a:",["Spleen","Pancreas","Thymus","Gallbladder"],2,"Nude mice are athymic. Without a thymus they have very few functional T cells and need protected housing."],
+["hea","What is the purpose of sentinel animals in a rodent colony?",["To breed replacement animals","To monitor the health status of the colony","To replace animals that die","To test new feed brands"],1,"Sentinels are exposed to dirty bedding from colony cages and tested periodically to detect infections in the colony."],
+["hea","Why do rodents and rabbits develop malocclusion?",["Their incisors grow continuously and must wear down","They lose their teeth with age","Their teeth stop growing at adulthood","It is caused by drinking water"],0,"Rodent and rabbit incisors grow throughout life. If they are misaligned, they overgrow and the animal cannot eat."],
+["hea","Which document is the standard reference for acceptable euthanasia methods?",["The Animal Welfare Act","The Guide for the Care and Use of Laboratory Animals","OSHA regulations","The AVMA Guidelines for the Euthanasia of Animals"],3,"The American Veterinary Medical Association (AVMA) Guidelines for the Euthanasia of Animals is the standard reference."],
+["reg","Which animals are NOT covered by the US Animal Welfare Act regulations?",["Rabbits","Rats and mice bred for research","Guinea pigs","Dogs"],1,"The Animal Welfare Act excludes rats (Rattus) and mice (Mus) bred for research, and birds bred for research. PHS Policy and the Guide still cover them at federally funded institutions."],
+["reg","Which committee reviews and approves animal use protocols at a research institution?",["IRB","USDA","IACUC","OSHA"],2,"The Institutional Animal Care and Use Committee (IACUC) reviews protocols and inspects facilities. The IRB is for human research."],
+["reg","Of the \"3 Rs\", which one means changing methods to reduce pain and distress?",["Refinement","Replacement","Reduction","Rehabilitation"],0,"Replacement uses non-animal methods, Reduction uses fewer animals, and Refinement reduces pain and distress."],
+["reg","What is the main source of allergens from mice and rats?",["Their teeth","Their feed","Their water bottles","Their urine"],3,"Urinary proteins are the main rodent allergens. They spread on bedding dust, which is why PPE and ventilated changing stations matter."],
+["reg","A zoonosis is:",["A disease that spreads from animals to humans","A disease found only in zoo animals","A type of disinfectant","A breeding scheme"],0,"Zoonoses are diseases transmitted from animals to people. Good hygiene and PPE reduce the risk."],
+["reg","After using a needle and syringe, you should:",["Recap the needle with two hands","Bend the needle before throwing it away","Put it directly in a sharps container without recapping","Put it in the regular trash"],2,"Do not recap used needles by hand. Place them directly in an approved sharps container to prevent needlestick injuries."]
+];
+const KEY="alat-diag-v1",$=id=>document.getElementById(id);
+let st={a:Array(Q.length).fill(null),i:0,t0:null,done:false,secs:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a&&s.a.length===Q.length)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L="ABCD";
+const show=v=>{["start","quiz","res"].forEach(x=>$(x).classList.toggle("hide",x!==v))};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+let tick=null;
+function timer(){clearInterval(tick);tick=setInterval(()=>{if(st.t0&&!st.done){st.secs=Math.round((Date.now()-st.t0)/1000);meta()}},1000)}
+function meta(){const n=st.a.filter(x=>x!==null).length;$("meta").textContent=st.done?"":n+" of "+Q.length+" answered · "+fmt(st.secs||0)+" elapsed";$("bar").style.width=(n/Q.length*100)+"%"}
+function render(){
+  const q=Q[st.i];
+  $("qn").textContent="Question "+(st.i+1)+" of "+Q.length;$("qd").textContent=D[q[0]];
+  $("qt").textContent=q[1];
+  $("opts").innerHTML=q[2].map((o,k)=>`<label class="opt${st.a[st.i]===k?" sel":""}"><input type="radio" name="o" value="${k}"${st.a[st.i]===k?" checked":""}><span><b>${L[k]}.</b> ${esc(o)}</span></label>`).join("");
+  $("prev").disabled=st.i===0;
+  $("next").textContent=st.i===Q.length-1?"Finish and score":"Next";
+  meta();
+}
+$("opts").addEventListener("change",e=>{st.a[st.i]=+e.target.value;save();render()});
+$("go").addEventListener("click",()=>{if(!st.t0)st.t0=Date.now()-(st.secs||0)*1000;save();show("quiz");render();timer()});
+$("prev").addEventListener("click",()=>{if(st.i>0){st.i--;save();render()}});
+$("next").addEventListener("click",()=>{
+  if(st.i<Q.length-1){st.i++;save();render();return}
+  const left=st.a.filter(x=>x===null).length;
+  if(left&&!$("next").dataset.warn){$("next").dataset.warn=1;$("next").textContent=left+" unanswered. Finish anyway";return}
+  delete $("next").dataset.warn;st.done=true;save();results();
+});
+function results(){
+  clearInterval(tick);show("res");meta();
+  const right=Q.filter((q,k)=>st.a[k]===q[3]).length,p=Math.round(right/Q.length*100);
+  $("rp").textContent=p+"%";$("rt").textContent=right+" of "+Q.length+" correct · "+fmt(st.secs||0);
+  const [v,n]=p>=80?["Ready to apply soon","Keep reviewing your weakest topic, then take a full practice exam."]:p>=70?["Close to passing range","You are near the commonly reported 70% mark. Study your two lowest topics before applying."]:["Build your foundation first","Work through the ALAT manual chapters for your lowest topics, then retake this test."];
+  $("rv").textContent=v;$("rn").textContent=n;
+  const by=Object.keys(D).map(d=>{const ix=Q.map((q,k)=>q[0]===d?k:-1).filter(k=>k>=0),r=ix.filter(k=>st.a[k]===Q[k][3]).length;return [d,r,ix.length]});
+  $("rows").innerHTML=by.map(([d,r,t])=>{const pc=Math.round(r/t*100),c=pc>=80?"var(--good)":pc>=60?"var(--yel)":"var(--bad)";return `<div class="row"><span>${D[d]}</span><div class="track"><i style="width:${pc}%;background:${c}"></i></div><span class="pct">${r}/${t}</span></div>`}).join("");
+  const miss=Q.map((q,k)=>[q,k]).filter(([q,k])=>st.a[k]!==q[3]);
+  $("review").innerHTML=miss.length?miss.map(([q,k])=>`<div class="miss"><div class="tag">Question ${k+1} · ${D[q[0]]}</div><p><b>${esc(q[1])}</b></p><p class="no">Your answer: ${st.a[k]===null?"none":L[st.a[k]]+". "+esc(q[2][st.a[k]])}</p><p class="ok">Correct: ${L[q[3]]}. ${esc(q[2][q[3]])}</p><p>${esc(q[4])}</p></div>`).join(""):"<p>None. Every answer was correct.</p>";
+  st.sum="ALAT diagnostic: "+right+"/"+Q.length+" ("+p+"%) in "+fmt(st.secs||0)+"\n"+by.map(([d,r,t])=>D[d]+": "+r+"/"+t).join("\n")+(miss.length?"\nMissed questions: "+miss.map(([q,k])=>k+1).join(", "):"");
+  save();
+}
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(st.sum);$("cmsg").textContent="Copied. Paste it into a text or email."}catch(e){$("cmsg").textContent=st.sum}});
+$("again").addEventListener("click",()=>{st={a:Array(Q.length).fill(null),i:0,t0:null,done:false,secs:0};save();show("start");meta()});
+if(st.done)results();else if(st.t0){show("quiz");render();timer()}else meta();
+}
+</script>
+</body>
+</html>
