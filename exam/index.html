@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALAT practice exam</title>
+<meta name="claude:search" content="A full-length 120-question, 2-hour practice exam for the AALAS Assistant Laboratory Animal Technician (ALAT) certification. One multiple-choice question at a time with a countdown timer, flags and a question map; progress saves automatically and can be restored with a backup code. Ends with scores by topic and a review of missed questions, styled like a lab cage card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, steady; a real exam room, not a game.
+   IDEA: the vivarium cage card - each question is a card clipped to a cage.
+   PICTURE: the live question card, large, with its card-holder tab and a timer strip.
+   COLOUR and TYPE: white, deep lab teal, cage-card yellow; Atkinson Hyperlegible + Barlow Condensed.
+   LAYOUT: one column; sticky status bar; map of 120 squares; results as ruled topic rows. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0e1617);--card:light-dark(#fff,#162224);--ink:light-dark(#122022,#e7eeee);--soft:light-dark(#566668,#9fb1b3);--teal:light-dark(#0b5d63,#5cc2c8);--yel:light-dark(#ffd84a,#e8c33a);--line:light-dark(#d5dddd,#2a3a3c);--good:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px) 64px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit}button{cursor:pointer;min-height:44px;border-radius:10px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top h1{font-size:clamp(32px,6vw,46px)}.top p{margin:4px 0 18px;color:var(--soft);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);overflow:hidden;position:relative;margin-bottom:16px}
+.card::before{content:"";position:absolute;top:0;left:50%;width:64px;height:10px;margin-left:-32px;background:var(--line);border-radius:0 0 8px 8px}
+.ch{background:var(--yel);color:#1c1a08;padding:18px 20px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:600}
+.cb{padding:20px}
+.btn{border:1.5px solid var(--teal);background:transparent;color:var(--teal);padding:0 18px;font-weight:700}
+.btn.pri{background:var(--teal);color:var(--card)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:16px}
+.note{font-size:14px;color:var(--soft)}
+textarea{width:100%;font-size:14px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+</style>
+<header class="top"><h1>ALAT practice exam</h1><p>120 questions · 2 hours · six topic areas, mixed like the real exam</p></header>
+
+<section id="start">
+  <div class="card" id="resumeCard" hidden>
+    <div class="ch"><span>Exam in progress</span><span id="rsInfo"></span></div>
+    <div class="cb"><p style="margin:0">Your answers were saved. Pick up exactly where you left off.</p>
+      <div class="row2"><button class="btn warn" id="restart">Start over</button><button class="btn pri" id="resume">Resume exam</button></div>
+      <p class="msg" id="rsMsg"></p></div>
+  </div>
+  <div class="card">
+    <div class="ch"><span>Before you start</span><span>2 hours</span></div>
+    <div class="cb">
+      <ul style="margin-top:0">
+        <li>120 questions, about 1 minute each. Questions are mixed across topics, like the real exam.</li>
+        <li>Flag questions you want to revisit. The question map shows answered and flagged questions.</li>
+        <li>Answers are revealed at the end. When time runs out, the exam is scored automatically.</li>
+        <li><b>Your work saves automatically after every answer.</b> If the page reloads or closes, open it again and tap Resume. The clock only runs while the exam is open on your screen.</li>
+        <li>For extra safety, the question map has a <b>backup code</b>. Copy it into a note or email it to yourself, and you can restore your exam on any device.</li>
+      </ul>
+      <p class="note">Practice questions written from the topics in the 2018 ALAT Training Manual. Not official AALAS questions.</p>
+      <div class="row2"><span></span><button class="btn pri" id="begin">Start the exam</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><span>Restore from a backup code</span></div>
+    <div class="cb"><textarea id="codeIn" rows="3" placeholder="Paste your backup code here"></textarea>
+      <div class="row2"><span></span><button class="btn" id="restore">Restore</button></div><p class="msg" id="codeMsg"></p></div>
+  </div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.clock{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock.low{color:var(--bad)}
+.stat{font-size:14px;color:var(--soft);white-space:nowrap}
+.rail{height:6px;background:var(--line);border-radius:6px;overflow:hidden;flex-basis:100%}.rail i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.q{font-size:clamp(19px,2.6vw,22px);font-weight:700;margin:0 0 16px;line-height:1.35}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer}
+.opt:hover{border-color:var(--teal)}.opt input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--teal);flex:none}
+.opt.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.flag{border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:0 14px}
+.flag.on{background:var(--yel);border-color:var(--yel);color:#1c1a08;font-weight:700}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.map button{min-height:40px;padding:0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;border-radius:8px;position:relative}
+.map .a{background:color-mix(in srgb,var(--teal) 22%,var(--card));border-color:var(--teal)}
+.map .f::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#d39b00}
+.map .c{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:12px 0}
+.nav3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.nav3 .btn{padding:0 8px}
+.confirm{border:2px solid var(--bad);border-radius:12px;padding:14px;margin-top:14px}
+</style>
+<section id="exam" class="hide">
+  <div class="bar">
+    <span class="clock" id="clock">2:00:00</span>
+    <span class="stat" id="stat"></span>
+    <span class="stat" id="saved"></span>
+    <div class="rail"><i id="prog"></i></div>
+  </div>
+  <div class="card">
+    <div class="ch"><span id="qn"></span><button class="flag" id="flag" aria-pressed="false">Flag for review</button></div>
+    <div class="cb">
+      <p class="q" id="qt"></p>
+      <div id="opts" role="radiogroup"></div>
+      <div class="nav3"><button class="btn" id="prev">Back</button><button class="btn" id="mapBtn">Map</button><button class="btn pri" id="next">Next</button></div>
+    </div>
+  </div>
+  <div class="card hide" id="mapCard">
+    <div class="ch"><span>Question map</span><span id="mapSum"></span></div>
+    <div class="cb">
+      <div class="map" id="map"></div>
+      <div class="legend"><span>Teal: answered</span><span>Gold dot: flagged</span><span>Outline: current</span></div>
+      <p style="margin:14px 0 6px"><b>Backup code</b> <span class="note">(updates as you answer)</span></p>
+      <textarea id="codeOut" rows="3" readonly></textarea>
+      <div class="row2"><span class="msg" id="cpMsg"></span><button class="btn" id="cpCode">Copy backup code</button></div>
+      <div class="row2"><span></span><button class="btn pri" id="submit">Finish and score</button></div>
+      <div class="confirm hide" id="confirm"><p style="margin:0 0 6px"><b id="cfTxt"></b></p><p class="note" style="margin:0">Once scored, the exam is final.</p>
+        <div class="row2"><button class="btn" id="cfNo">Keep working</button><button class="btn pri" id="cfYes">Score my exam</button></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.score{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(64px,14vw,96px);font-weight:700;line-height:1;color:var(--teal)}
+.verdict{font-weight:700;font-size:20px;margin:0}
+.trow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2fr) 70px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.track i{display:block;height:100%;border-radius:6px}
+.pct{text-align:right;font-weight:700;white-space:nowrap}
+h2{font-size:28px;margin:26px 0 8px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:700;min-height:32px}
+.miss{padding:10px 0 10px 14px;border-left:3px solid var(--line);margin:10px 0}.miss p{margin:3px 0}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+@media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) 60px}.trow .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="res" class="hide">
+  <div class="card"><div class="ch"><span>Results</span><span id="rt"></span></div>
+    <div class="cb">
+      <div class="score"><div class="big" id="rp"></div><div><p class="verdict" id="rv"></p><p class="note" id="rn" style="margin:4px 0 0"></p></div></div>
+      <div id="rows" style="margin-top:16px"></div>
+      <div class="row2"><button class="btn" id="again">Take it again</button><button class="btn pri" id="copy">Copy results to send</button></div>
+      <p class="msg" id="cmsg"></p>
+    </div>
+  </div>
+  <h2>Review missed questions by topic</h2>
+  <div id="review"></div>
+  <p class="note">The real ALAT format and passing standard have not been confirmed from AALAS. A steady 80% or higher on practice exams is a good sign you are ready to apply.</p>
+</section>
+
+</div>
+<script>
+{
+const D={bio:"Species biology",hus:"Husbandry and environment",san:"Sanitation and facility operations",hea:"Health and welfare",tec:"Handling, identification and techniques",reg:"Regulations, ethics and safety"};
+// [domain, prompt, [correct, wrong, wrong, wrong], explanation]
+const Q=[
+["bio","Which species needs vitamin C in its diet because it cannot make its own?",["Guinea pig","Rat","Mouse","Gerbil"],"Guinea pigs, like humans, cannot make vitamin C. Without it in the diet they develop scurvy."],
+["bio","Which organ does the rat lack?",["Gallbladder","Spleen","Pancreas","Thymus"],"Rats have no gallbladder. Bile flows from the liver straight into the small intestine."],
+["bio","Which of these species cannot vomit?",["Rat","Dog","Cat","Pig"],"Rats cannot vomit, so they are rarely fasted before anesthesia and can be harmed by toxic substances they swallow."],
+["bio","Rabbits eat soft, nutrient-rich pellets made in the cecum, usually at night. This normal behavior is called:",["Cecotrophy (coprophagy)","Barbering","Pica","Hoarding"],"Eating cecotropes gives rabbits B vitamins and protein made by gut bacteria. It is normal and necessary."],
+["bio","Mice are most active during:",["The dark period","Early morning light","Midday","All hours equally"],"Mice are nocturnal. They do most of their eating, drinking and moving in the dark."],
+["bio","What is the typical gestation period of a mouse?",["19 to 21 days","10 to 12 days","28 to 32 days","59 to 72 days"],"Mice gestate about 19 to 21 days."],
+["bio","What is the typical gestation period of a rat?",["21 to 23 days","10 to 12 days","30 to 35 days","59 to 72 days"],"Rats gestate about 21 to 23 days, slightly longer than mice."],
+["bio","What is the typical gestation period of a guinea pig?",["59 to 72 days","19 to 21 days","28 to 32 days","100 to 120 days"],"Guinea pigs have a long gestation of about 59 to 72 days, which is why their young are born well developed."],
+["bio","Guinea pig young are described as precocial. This means they are born:",["Furred, with eyes open, and soon able to eat solid food","Hairless with eyes closed","Unable to move for two weeks","Without teeth"],"Precocial young are well developed at birth. Mice, rats and rabbits have altricial young instead."],
+["bio","Newborn mice and rats are altricial. This means they are born:",["Hairless, with eyes and ears closed","Fully furred and able to walk","Already weaned","With open eyes but no teeth"],"Altricial young are born underdeveloped and depend completely on the mother."],
+["bio","At about what age are laboratory mice usually weaned?",["About 3 weeks (21 days)","About 1 week","About 8 weeks","About 6 months"],"Mice are usually weaned at about 21 days of age."],
+["bio","In mice and rats, which teeth grow continuously throughout life?",["Incisors","Molars","Canines","None; their teeth stop growing at adulthood"],"Rodent incisors never stop growing and are worn down by gnawing."],
+["bio","Rabbits belong to which order?",["Lagomorpha","Rodentia","Carnivora","Primates"],"Rabbits are lagomorphs, not rodents. One difference: they have a second, small pair of upper incisors."],
+["bio","Which species carries food in cheek pouches?",["Hamster","Rat","Rabbit","Guinea pig"],"Hamsters store and carry food in large cheek pouches."],
+["bio","Which species makes very small amounts of concentrated urine, an adaptation to desert life?",["Gerbil","Guinea pig","Rabbit","Rat"],"Mongolian gerbils conserve water and produce little urine, so their cages stay drier."],
+["bio","Which mice are most likely to fight when housed together?",["Adult males, especially ones that were not raised together","Adult females","Weanlings of either sex","Pregnant females with each other"],"Adult male mice can be territorial and may fight, especially when strangers are grouped."],
+["bio","What are vibrissae?",["Whiskers used to sense the surroundings by touch","Scent glands","Sweat glands on the feet","Teeth that grow continuously"],"Vibrissae are sensory whiskers. Rodents rely on them heavily because their vision is relatively poor."],
+["bio","How long is the estrous cycle of a mouse?",["4 to 5 days","1 day","14 to 16 days","28 days"],"Mice cycle every 4 to 5 days. Rats are similar."],
+["bio","Mice have a postpartum estrus. This means a female:",["Can become pregnant again within about a day of giving birth","Cannot breed again for 3 months","Stops cycling permanently after one litter","Only breeds in the spring"],"Because of postpartum estrus, a female housed with a male can be pregnant again while nursing."],
+["bio","Rabbits are induced ovulators. This means:",["Mating triggers the release of eggs","They ovulate every 4 days on a fixed cycle","They ovulate only in winter","They cannot be bred in a laboratory"],"In rabbits, the act of mating triggers ovulation."],
+["hus","What relative humidity range does the Guide recommend for most animal rooms?",["30 to 70%","10 to 20%","75 to 90%","Humidity does not need to be controlled"],"The Guide recommends relative humidity of 30 to 70%."],
+["hus","What light cycle is most commonly used in rodent rooms?",["12 hours light, 12 hours dark","24 hours of light","24 hours of dark","18 hours light, 6 hours dark"],"A 12:12 cycle is most common. Light leaks during the dark period can disrupt breeding and research."],
+["hus","A dominant mouse chews the fur and whiskers of its cagemates. This is called:",["Barbering","Molting","Ringtail","Malocclusion"],"Barbering is hair or whisker chewing by a dominant mouse. The barber usually keeps a full coat."],
+["hus","Why do mice need nesting material?",["For warmth and normal nest-building behavior","Only to absorb urine","To keep feed dry","Only breeding cages need it"],"Nesting material lets mice build nests to stay warm. Standard rooms are cooler than mice prefer."],
+["hus","What does the filter top on a microisolator cage do?",["Reduces airborne contaminants moving into or out of the cage","Keeps the cage at a set temperature","Stores extra feed","Blocks all light"],"Filter tops limit the spread of airborne particles and germs. Open these cages only in a change station or biosafety cabinet."],
+["hus","How should bags of feed be stored?",["Off the floor on racks or pallets in a cool, dry, pest-free area","Directly on the floor of the animal room","In the cage-wash area to stay warm","Opened, so the feed stays fresh"],"Feed is stored off the floor in a cool, dry, vermin-free area and used within its shelf life."],
+["hus","Rodent feed is usually provided ad libitum. This means:",["Available at all times","Once a day at a set time","Only on weekdays","Only after weighing"],"Ad libitum means free choice: food is always available."],
+["hus","As a general guideline, how many fresh-air changes per hour are typical for animal rooms?",["10 to 15","1 to 2","40 to 50","None; air should be recirculated"],"The Guide cites 10 to 15 fresh-air changes per hour as a long-standing general guideline."],
+["hus","The Guide's recommended room temperature range for mice and rats is about:",["20 to 26°C (68 to 79°F)","10 to 15°C (50 to 59°F)","30 to 35°C (86 to 95°F)","Any temperature as long as cages have bedding"],"The Guide lists 20 to 26°C (68 to 79°F) for mice, rats, hamsters, gerbils and guinea pigs."],
+["hus","Environmental enrichment is best described as:",["Changes to housing that encourage normal, species-typical behavior","Extra feed given as a reward","Brighter lighting","Moving animals to larger rooms"],"Enrichment such as nesting material, shelters and social housing supports natural behavior and wellbeing."],
+["hus","According to the Guide, social animals such as mice should generally be housed:",["In compatible pairs or groups","Alone at all times","Only with animals of other species","Alone unless breeding"],"The Guide's default for social species is compatible pairs or groups, unless there is a reason not to."],
+["hus","Why must every cage have a cage card?",["To identify the animals and link them to the protocol and investigator","To decorate the rack","Only to record the date of the next cage change","Cage cards are optional"],"Cage cards carry identifying information such as strain, investigator and protocol number."],
+["hus","A leaking water bottle can cause:",["Wet bedding and chilled (hypothermic) animals","Better hydration","Faster growth","No problems if the cage is changed weekly"],"Flooded cages chill animals quickly, especially small mice and pups. Check sipper tubes for leaks and clogs."],
+["hus","When animals are moved from water bottles to an automatic watering system, you should:",["Confirm that they find and drink from the valve","Remove all water for a day so they learn faster","Assume they will learn on their own","Add sugar to the water"],"Animals unfamiliar with valves can dehydrate. Watch to make sure they are drinking."],
+["hus","In an individually ventilated cage (IVC) rack, each cage:",["Receives its own supply of filtered air","Shares air with the room through open sides","Has no air flow","Must be opened daily for fresh air"],"IVC racks deliver HEPA-filtered air to each cage and exhaust it, limiting cross-contamination."],
+["hus","Why should loud or sudden noise be kept low in animal areas?",["It can stress animals and affect breeding and research results","It has no effect on rodents","It helps animals sleep","It is required to keep animals alert"],"Rodents hear high frequencies well. Noise can cause stress, reduced breeding and even seizures in some strains."],
+["hus","Why are aromatic softwood beddings such as cedar avoided?",["Their oils can change liver enzymes and affect research","They are too absorbent","They are too expensive","Animals refuse to sleep on them"],"Aromatic hydrocarbons in cedar and untreated pine can induce liver enzymes and alter study results."],
+["hus","Why should light intensity be limited in rooms housing albino rodents?",["Bright light can damage their retinas","It makes them grow too fast","Albino animals cannot see light at all","It causes hair loss in all strains"],"Albino animals lack protective eye pigment and are prone to light-induced retinal damage."],
+["hus","The Guide's space recommendations for rodents are based mainly on:",["Body weight","Coat color","Age only","The investigator's preference"],"Floor space per animal in the Guide is listed by weight range."],
+["hus","How often should static rodent cages be changed?",["Often enough to keep animals clean and dry, commonly at least once a week","Once a month","Only when the investigator asks","Only when cages are visibly flooded"],"Change frequency depends on conditions, but cages must keep animals clean and dry. Weekly is common for static mouse cages."],
+["san","For sanitization, the final rinse in a mechanical cage washer should reach at least:",["180°F (82°C)","120°F (49°C)","143°F (62°C)","250°F (121°C)"],"The Guide cites a final rinse of 180°F (82.2°C). 250°F (121°C) is the autoclave number."],
+["san","A standard autoclave (steam sterilizer) cycle runs at about:",["121°C (250°F)","82°C (180°F)","100°C (212°F)","60°C (140°F)"],"Autoclaves run at about 121°C (250°F) under pressure. Remember: cage washer 180°F, autoclave 250°F."],
+["san","In a barrier facility, people and supplies should generally move:",["From clean areas to dirty areas","From dirty areas to clean areas","Either way if hands are washed","Only through the cage-wash area"],"Traffic flows clean to dirty so contamination is never carried into clean areas."],
+["san","What is the difference between sanitization and sterilization?",["Sterilization kills all microorganisms, including spores; sanitization reduces them to safe levels","They mean the same thing","Sanitization kills spores; sterilization does not","Sterilization only removes visible dirt"],"Sterilization kills everything, including bacterial spores."],
+["san","Autoclave tape on a package has changed color. What does that prove?",["The package was exposed to heat, not that it is sterile","The contents are sterile","The package can be opened anywhere","The autoclave passed its spore test"],"Tape shows heat exposure only. Biological indicators confirm sterilization."],
+["san","Why must surfaces be cleaned before disinfectant is applied?",["Organic matter such as feces and bedding can block or inactivate the disinfectant","Disinfectant works only on dry surfaces","Cleaning is optional if more disinfectant is used","It makes the disinfectant smell better"],"Clean first, then disinfect."],
+["san","A biological indicator used to test an autoclave contains:",["Heat-resistant bacterial spores","Colored dye that melts","A thermometer","Disinfectant"],"If the spores are killed, the cycle sterilized. If they grow, the cycle failed."],
+["san","Contact time for a disinfectant means:",["How long the surface must stay wet with it to work","How long the bottle lasts after opening","How long until you can touch the surface","The time it takes to mix"],"Wiping it off too soon means it may not kill the target germs. Follow the label's contact time."],
+["san","Where should soiled bedding be dumped?",["On the dirty side, ideally in a ventilated bedding disposal station","In the animal room","On the clean side","Anywhere, if a mask is worn"],"Dumping in a ventilated station on the dirty side limits allergen exposure and keeps contamination out of clean areas."],
+["san","A drawback of sodium hypochlorite (bleach) as a disinfectant is that it:",["Corrodes metal and is weakened by organic matter","Kills too few germs","Is very expensive","Works only on glass"],"Bleach is effective but corrosive to stainless steel and inactivated by dirt and organic material."],
+["san","Why must bleach never be mixed with ammonia?",["It releases a toxic gas","It makes the bleach stronger","It turns the solution blue","It stains caging"],"Bleach and ammonia react to form toxic chloramine gas."],
+["san","How can you verify that a cage washer reached its required temperature?",["Use temperature-sensitive indicator strips or tapes that run through the cycle","Touch the cages afterward","Check that the cages look clean","Listen for the end-of-cycle buzzer"],"Temperature indicators confirm the 180°F rinse was reached. Looking clean does not prove it."],
+["san","Why must wild rodents and insects be kept out of animal facilities?",["They can carry disease into the colony and contaminate feed and bedding","They eat research animals","They are only a cosmetic problem","They increase humidity"],"Wild pests can introduce pathogens and parasites. Pest control is part of the facility program."],
+["san","Why should both doors of an airlock not be opened at the same time?",["It would break the barrier and disrupt room air pressure","It wastes electricity","It sets off the fire alarm","It makes the doors wear out faster"],"An airlock keeps the clean side separated. Open one door, close it, then open the next."],
+["san","A barrier room housing immunodeficient mice is usually kept at what air pressure relative to the corridor?",["Positive","Negative","Equal","Pressure does not matter"],"Positive pressure pushes air out of the room so contaminants cannot drift in."],
+["san","A room holding animals with an infectious disease is usually kept at what air pressure relative to the corridor?",["Negative","Positive","Equal","Pressure does not matter"],"Negative pressure pulls air in, keeping infectious agents from escaping. Barrier: positive. Containment: negative."],
+["san","What is the purpose of quarantine for newly arrived animals?",["To keep them separate until their health status is known","To give them extra feed","To breed them","To weigh them"],"Quarantine protects the existing colony from diseases new animals might carry."],
+["san","How should items be loaded into an autoclave?",["Loosely, so steam can reach every surface","Packed as tightly as possible","Sealed in airtight plastic","Stacked to the ceiling"],"Overloading or airtight wrapping keeps steam out and the load may not be sterilized."],
+["san","When an autoclave cycle ends, you should:",["Wait until the pressure has dropped before opening the door","Open it immediately while pressurized","Pour cold water on the door","Open it partway during the cycle to check"],"Opening a pressurized autoclave can cause severe steam burns."],
+["san","Why are rodent water bottles replaced with clean bottles rather than topped off?",["Topping off can spread contamination and let germs build up","Topping off wastes water","Clean bottles are lighter","Animals will not drink from topped-off bottles"],"Bottles are exchanged for sanitized ones rather than refilled in place."],
+["hea","A mouse is hunched with its fur standing up (piloerection). This most likely means:",["It is sick, in pain or stressed and should be reported","It is a normal resting posture","It is about to give birth","It is too hot"],"Hunched posture and piloerection are classic signs of illness, pain or stress."],
+["hea","Red-brown staining around a rat's eyes and nose is usually:",["Porphyrin staining from tears, often a sign of stress or illness","Dried blood from a fight","Normal coat coloring","Food dye"],"Increased porphyrin staining (chromodacryorrhea) signals stress or disease."],
+["hea","Nude mice are hairless and immunodeficient because they lack a:",["Thymus","Spleen","Pancreas","Gallbladder"],"Without a thymus they have very few functional T cells and need protected housing."],
+["hea","What is the purpose of sentinel animals in a rodent colony?",["To monitor the health status of the colony","To breed replacement animals","To replace animals that die","To test new feed brands"],"Sentinels are exposed to dirty bedding from colony cages and tested periodically."],
+["hea","Why do rodents and rabbits develop malocclusion?",["Their teeth grow continuously and overgrow if misaligned","They lose their teeth with age","Their teeth stop growing at adulthood","It is caused by drinking water"],"Overgrown teeth can prevent eating. Watch for weight loss and drooling."],
+["hea","Which document is the standard reference for acceptable euthanasia methods?",["The AVMA Guidelines for the Euthanasia of Animals","The Animal Welfare Act","OSHA regulations","The cage card"],"The American Veterinary Medical Association guidelines are the standard reference."],
+["hea","When the skin on the back of an animal's neck is gently pinched and stays tented, this suggests:",["Dehydration","Obesity","Normal health","Overheating only"],"Skin that is slow to return to place, along with sunken eyes, suggests dehydration."],
+["hea","Ringtail, a constriction of the tail in young rats, is associated with:",["Low humidity","High humidity","Too much light","Overfeeding"],"Ringtail is linked to low relative humidity, which is one reason humidity is controlled."],
+["hea","Dystocia means:",["Difficult birth","Diarrhea","Hair loss","Difficulty breathing"],"A female straining without delivering pups needs prompt veterinary attention."],
+["hea","A mother mouse eats her pups. A common cause is:",["Stress or disturbance of the nest","Too much nesting material","Normal behavior in every litter","High-quality feed"],"Disturbing the nest, noise and stress can lead to cannibalism. Minimize disturbance of new litters."],
+["hea","A moribund animal is one that is:",["Near death","Newly arrived","Pregnant","In quarantine"],"Moribund animals must be reported immediately, usually for euthanasia under humane endpoints."],
+["hea","A humane endpoint is:",["A predetermined point at which an animal is removed from a study or euthanized to prevent further pain or distress","The scheduled end of every study","The end of the workday","The age at which animals are retired to breeding"],"Humane endpoints are set in the protocol so suffering is limited."],
+["hea","Snuffles, a common respiratory infection in rabbits, is usually caused by:",["Pasteurella multocida","Pinworms","Vitamin C deficiency","Mites"],"Signs include nasal discharge and sneezing."],
+["hea","Signs of vitamin C deficiency (scurvy) in guinea pigs include:",["Swollen joints, reluctance to move and bleeding gums","Excess hair growth","Increased appetite","Bright red eyes only"],"Scurvy affects collagen, causing joint pain, bleeding and weakness."],
+["hea","Wet tail in hamsters is:",["A serious diarrheal disease","A grooming behavior","Normal after drinking","A sign of good health"],"Wet tail is a potentially fatal intestinal disease, often linked to stress in young hamsters."],
+["hea","Which of these is a common sign of pain in rodents?",["Reduced eating and activity","Increased grooming of cagemates only","Normal weight gain","Building a larger nest"],"Pain often shows as reduced food intake, inactivity, hunching and poor grooming."],
+["hea","Body condition scoring evaluates:",["Fat and muscle cover, by feeling the spine and hips","Coat color","Cage cleanliness","Breeding success"],"Body condition scoring catches weight loss that body weight alone can miss."],
+["hea","You notice a sick-looking animal during your rounds. You should:",["Report it promptly to your supervisor or veterinary staff","Treat it yourself with whatever is available","Wait a week to see if it improves","Move it to another room without telling anyone"],"Technicians observe and report. Treatment decisions belong to veterinary staff."],
+["hea","Mites and lice are examples of:",["Ectoparasites (external)","Endoparasites (internal)","Bacteria","Viruses"],"Ectoparasites live on the skin and coat. They can cause hair loss and itching."],
+["hea","Pinworms in rodents are:",["Endoparasites (internal) whose eggs spread through the environment","Ectoparasites on the skin","A type of virus","A vitamin deficiency"],"Pinworm eggs are hardy and spread on equipment, which is why sanitation matters."],
+["tec","When lifting a rabbit, why must you support its hindquarters?",["A strong kick can fracture its spine","To keep it from biting","To keep it from urinating","To keep it warm"],"Rabbits have powerful hind legs and a light skeleton."],
+["tec","How should a mouse be picked up by the tail?",["By the base of the tail, near the body","By the tip of the tail","By the middle of the tail, swinging it","Mice should never be touched by the tail"],"Grasping the tip can injure the tail. Hold near the base and support the body."],
+["tec","To restrain a mouse for a procedure, you usually:",["Grasp the loose skin behind the head (scruff)","Hold it by the ears","Squeeze its chest","Hold only the tip of the tail"],"Scruffing holds the head still while the tail is secured."],
+["tec","Which method should never be used to lift a rabbit?",["Lifting it by the ears","Scooping it with one hand under the chest and one under the hindquarters","Tucking its head under your arm","Using a towel wrap"],"Lifting by the ears causes pain and injury."],
+["tec","Which is a permanent identification method?",["Tattoo","Marker on the tail","Cage card","Colored dye on the fur"],"Tattoos, ear tags, ear punches and microchips are permanent. Markers and dyes wear off."],
+["tec","A microchip used for animal identification is:",["A small transponder placed under the skin and read with a scanner","A paper tag stapled to the cage","A tattoo","A color dot on the fur"],"Microchips (RFID transponders) give each animal a unique number."],
+["tec","An intraperitoneal (IP) injection is given:",["Into the abdominal cavity","Under the skin","Into a vein","Into a muscle"],"IP injections go into the abdominal cavity, avoiding organs."],
+["tec","A subcutaneous (SC) injection is given:",["Under the skin","Into the abdominal cavity","Into a vein","Into the stomach"],"Subcutaneous means beneath the skin, often in the loose skin over the shoulders."],
+["tec","In mice and rats, intravenous injections are most commonly given in the:",["Lateral tail vein","Ear vein","Front leg muscle","Abdomen"],"Warming the tail dilates the lateral tail veins."],
+["tec","Oral gavage means:",["Giving a substance directly into the stomach with a feeding tube or needle","Adding medication to drinking water","Injecting into a vein","Applying cream to the skin"],"Gavage delivers an exact dose by mouth into the stomach."],
+["tec","An intramuscular (IM) injection is given:",["Into a muscle","Under the skin","Into a vein","Into the abdominal cavity"],"In rodents, IM injections are usually given in the thigh muscle."],
+["tec","Which vein is commonly used for blood collection or injection in rabbits?",["Marginal ear vein","Lateral tail vein","Jugular vein only","Tongue vein"],"Rabbits' ear veins are large and easy to reach."],
+["tec","How should a guinea pig be lifted?",["One hand under the chest, the other supporting the hindquarters","By the scruff only","By the tail","By the front legs"],"Guinea pigs are heavy-bodied and need full support."],
+["tec","Hamsters are most likely to bite when they are:",["Startled or woken suddenly","Fed","Held correctly","In a clean cage"],"Approach hamsters calmly and let them wake before handling."],
+["tec","Why should a gerbil never be picked up by the tip of its tail?",["The tail skin can strip off (tail degloving)","Gerbils have no tail bones","It makes gerbils sleepy","It is the only safe way"],"Gerbil tail skin slips off easily. Hold near the base or scoop the animal."],
+["tec","When weighing an animal in a container, you should first:",["Tare (zero) the scale with the empty container","Weigh the animal by hand","Add bedding to the container","Weigh the cage card"],"Taring subtracts the container weight so the reading is the animal only."],
+["tec","The abbreviation b.i.d. on a treatment order means:",["Twice a day","Once a day","Every other day","As needed"],"b.i.d. means twice daily; q.d. or s.i.d. means once daily; t.i.d. means three times daily."],
+["tec","A mouse weighs 25 grams. What is its weight in kilograms?",["0.025 kg","0.25 kg","2.5 kg","25 kg"],"1 kg = 1,000 g, so 25 g = 0.025 kg."],
+["tec","A room thermometer reads 22°C. About what is this in Fahrenheit?",["72°F","52°F","82°F","62°F"],"°F = °C × 1.8 + 32. 22 × 1.8 + 32 = 71.6, about 72°F."],
+["tec","A drug is ordered at 10 mg/kg. The rat weighs 300 grams. What is the dose?",["3 mg","30 mg","0.3 mg","300 mg"],"300 g = 0.3 kg. 0.3 kg × 10 mg/kg = 3 mg."],
+["reg","Which animals are NOT covered by the US Animal Welfare Act regulations?",["Rats and mice bred for research","Rabbits","Guinea pigs","Dogs"],"The AWA excludes Rattus and Mus bred for research, and birds bred for research. PHS Policy and the Guide still cover them at federally funded institutions."],
+["reg","Which committee reviews and approves animal use protocols at a research institution?",["IACUC","IRB","OSHA","FDA"],"The Institutional Animal Care and Use Committee. The IRB is for human research."],
+["reg","Of the 3 Rs, which one means changing methods to reduce pain and distress?",["Refinement","Replacement","Reduction","Rehabilitation"],"Replacement: non-animal methods. Reduction: fewer animals. Refinement: less pain and distress."],
+["reg","Of the 3 Rs, which one means using non-animal methods, such as cell cultures or computer models, when possible?",["Replacement","Refinement","Reduction","Restriction"],"Replacement substitutes non-animal methods for animal use."],
+["reg","Of the 3 Rs, which one means using the fewest animals needed for valid results?",["Reduction","Replacement","Refinement","Recovery"],"Reduction comes from good experimental design and statistics."],
+["reg","What is the main source of allergens from mice and rats?",["Urine","Teeth","Feed","Water bottles"],"Urinary proteins on bedding dust are the main rodent allergens."],
+["reg","A zoonosis is:",["A disease that spreads from animals to humans","A disease found only in zoo animals","A disinfectant","A breeding scheme"],"Good hygiene and PPE reduce the risk of zoonotic disease."],
+["reg","After using a needle and syringe, you should:",["Put it directly into a sharps container without recapping","Recap the needle with two hands","Bend the needle first","Put it in the regular trash"],"Not recapping prevents needlestick injuries."],
+["reg","Which agency enforces the Animal Welfare Act?",["USDA (Animal and Plant Health Inspection Service)","OSHA","EPA","FDA"],"USDA APHIS inspects registered facilities under the AWA."],
+["reg","Which office administers the Public Health Service (PHS) Policy on Humane Care and Use of Laboratory Animals?",["OLAW (Office of Laboratory Animal Welfare) at NIH","USDA","OSHA","AAALAC"],"OLAW oversees institutions that receive PHS (for example NIH) funding."],
+["reg","AAALAC International accreditation is:",["Voluntary","Required by federal law for all facilities","Required only for dog facilities","A type of USDA license"],"Institutions choose to be accredited by AAALAC to show their program meets high standards."],
+["reg","The Guide for the Care and Use of Laboratory Animals is published by:",["The National Research Council (National Academies)","OSHA","The FDA","AALAS"],"The Guide is a National Research Council publication. AALAS runs technician certification."],
+["reg","An SOP is:",["A written, step-by-step standard operating procedure","A type of disinfectant","A cage size","A federal law"],"SOPs make sure tasks are done the same correct way every time."],
+["reg","Where would you find hazard and handling information for a chemical such as a disinfectant?",["Its Safety Data Sheet (SDS)","The cage card","The feed bag","The IACUC protocol only"],"SDSs list hazards, PPE, first aid and spill procedures."],
+["reg","When lifting a heavy bag of bedding, you should:",["Bend your knees, keep your back straight and hold the load close","Bend at the waist with straight legs","Twist while lifting","Hold the load at arm's length"],"Proper lifting technique prevents back injuries, a common workplace injury in animal facilities."],
+["reg","Herpes B virus is a serious zoonotic risk when working with:",["Macaque monkeys","Mice","Rabbits","Guinea pigs"],"Bites and scratches from macaques can transmit herpes B, which can be fatal to humans."],
+["reg","If you make an error on a written record, you should:",["Draw a single line through it, then initial and date the correction","Use correction fluid","Erase it completely","Tear out the page"],"The original entry must stay readable so the record is trustworthy."],
+["reg","Under PHS Policy, the IACUC must include at least one member who is:",["Not affiliated with the institution","A lawyer","A technician","An investigator using the same species"],"Required members include a veterinarian, a scientist, a nonscientist and a nonaffiliated member."],
+["reg","How often must the IACUC inspect animal facilities and review the animal care program?",["Every 6 months","Every 5 years","Only when there is a complaint","Once a decade"],"Semiannual inspections and program reviews are required."],
+["reg","A technician has a concern about how animals are being treated. Where can it be reported?",["The IACUC, the attending veterinarian or the institutional official","Nowhere; technicians cannot report concerns","Only to the investigator doing the work","Social media"],"Institutions must have a way to report welfare concerns, and retaliation is prohibited."]
+];
+
+const KEY="alat-exam-v1",LIMIT=7200,N=Q.length,L="ABCD",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ORDER=shuf([...Array(N).keys()],rng(20261210));
+const EX=ORDER.map((qi,n)=>{const q=Q[qi],p=shuf([0,1,2,3],rng(1000+qi));return{d:q[0],t:q[1],o:p.map(k=>q[2][k]),c:p.indexOf(0),x:q[3]}});
+const fresh=()=>({a:Array(N).fill(-1),f:Array(N).fill(0),i:0,el:0,started:false,done:false,ts:0});
+let st=fresh(),mem=false;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a&&s.a.length===N)return s}catch(e){}return null}
+function save(){st.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));mem=false}catch(e){mem=true}
+  $("saved").textContent=mem?"Not saving in this browser. Use the backup code.":"Saved "+new Date(st.ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  $("codeOut").value=code()}
+function code(){let fl="";for(let i=0;i<N;i+=4){fl+=(st.f[i]|st.f[i+1]<<1|st.f[i+2]<<2|st.f[i+3]<<3).toString(16)}
+  return["ALAT1",st.el.toString(36),st.i.toString(36),st.a.map(x=>x<0?"-":x).join(""),fl].join(".")}
+function decode(s){const p=s.trim().split(".");if(p.length!==5||p[0]!=="ALAT1"||p[3].length!==N||!/^[-0-3]+$/.test(p[3])||p[4].length!==N/4)return null;
+  const o=fresh();o.el=Math.min(parseInt(p[1],36)||0,LIMIT);o.i=Math.min(parseInt(p[2],36)||0,N-1);o.a=[...p[3]].map(c=>c==="-"?-1:+c);
+  [...p[4]].forEach((h,k)=>{const v=parseInt(h,16);for(let b=0;b<4;b++)o.f[k*4+b]=v>>b&1});o.started=true;return o}
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const show=v=>["start","exam","res"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+const nAns=()=>st.a.filter(x=>x>=0).length,nFlag=()=>st.f.filter(Boolean).length;
+let tick=null,last=0;
+function run(){clearInterval(tick);last=Date.now();tick=setInterval(()=>{if(document.hidden){last=Date.now();return}
+  const now=Date.now(),d=Math.min((now-last)/1000,5);last=now;st.el=Math.min(LIMIT,st.el+d);clock();
+  if(Math.floor(st.el)%5===0)save();if(st.el>=LIMIT){score(true)}},1000)}
+document.addEventListener("visibilitychange",()=>{last=Date.now();if(document.hidden&&st.started&&!st.done)save()});
+window.addEventListener("pagehide",()=>{if(st.started&&!st.done)save()});
+function clock(){const left=LIMIT-st.el;$("clock").textContent=fmt(left);$("clock").classList.toggle("low",left<600);
+  $("stat").textContent=nAns()+" of "+N+" answered";$("prog").style.width=nAns()/N*100+"%"}
+function render(){const q=EX[st.i];
+  $("qn").textContent="Question "+(st.i+1)+" of "+N;
+  $("flag").classList.toggle("on",!!st.f[st.i]);$("flag").setAttribute("aria-pressed",!!st.f[st.i]);$("flag").textContent=st.f[st.i]?"Flagged":"Flag for review";
+  $("qt").textContent=q.t;
+  $("opts").innerHTML=q.o.map((o,k)=>`<label class="opt${st.a[st.i]===k?" sel":""}"><input type="radio" name="o" value="${k}"${st.a[st.i]===k?" checked":""}><span><b>${L[k]}.</b> ${esc(o)}</span></label>`).join("");
+  $("prev").disabled=st.i===0;$("next").textContent=st.i===N-1?"Finish":"Next";clock();if(!$("mapCard").classList.contains("hide"))map()}
+function map(){$("map").innerHTML=EX.map((q,n)=>`<button data-n="${n}" class="${st.a[n]>=0?"a":""}${st.f[n]?" f":""}${n===st.i?" c":""}" aria-label="Question ${n+1}${st.a[n]>=0?", answered":""}${st.f[n]?", flagged":""}">${n+1}</button>`).join("");
+  $("mapSum").textContent=nAns()+" answered · "+nFlag()+" flagged"}
+const go=n=>{st.i=Math.max(0,Math.min(N-1,n));save();render();window.scrollTo({top:0})};
+$("opts").addEventListener("change",e=>{st.a[st.i]=+e.target.value;save();render()});
+$("flag").addEventListener("click",()=>{st.f[st.i]=st.f[st.i]?0:1;save();render()});
+$("prev").addEventListener("click",()=>go(st.i-1));
+$("next").addEventListener("click",()=>{if(st.i<N-1)go(st.i+1);else{$("mapCard").classList.remove("hide");map();$("mapCard").scrollIntoView({behavior:"smooth"})}});
+$("mapBtn").addEventListener("click",()=>{const h=$("mapCard").classList.toggle("hide");if(!h){map();$("mapCard").scrollIntoView({behavior:"smooth"})}});
+$("map").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.n)});
+$("cpCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code());$("cpMsg").textContent="Copied. Paste it into a note or email."}catch(e){$("codeOut").select();$("cpMsg").textContent="Select the code above and copy it."}});
+$("submit").addEventListener("click",()=>{const u=N-nAns(),f=nFlag();$("cfTxt").textContent=(u?u+" unanswered":"All questions answered")+(f?", "+f+" flagged.":".")+" Score the exam now?";$("confirm").classList.remove("hide")});
+$("cfNo").addEventListener("click",()=>$("confirm").classList.add("hide"));
+$("cfYes").addEventListener("click",()=>score(false));
+function startExam(){st.started=true;save();show("exam");render();run()}
+$("begin").addEventListener("click",()=>{if(st.started&&!st.done&&nAns()){$("rsMsg").textContent="You have an exam in progress. Resume it, or tap Start over.";$("resumeCard").scrollIntoView({behavior:"smooth"});return}st=fresh();startExam()});
+$("resume").addEventListener("click",startExam);
+let armed=false;$("restart").addEventListener("click",()=>{if(!armed){armed=true;$("restart").textContent="Tap again to erase your answers";return}st=fresh();save();armed=false;$("restart").textContent="Start over";$("resumeCard").hidden=true});
+$("restore").addEventListener("click",()=>{const o=decode($("codeIn").value);if(!o){$("codeMsg").textContent="That code is not valid. Check that it was copied completely.";return}st=o;$("codeMsg").textContent="Restored: "+nAns()+" answered, "+fmt(LIMIT-st.el)+" left.";startExam()});
+function score(timeUp){clearInterval(tick);st.done=true;st.up=timeUp;save();results()}
+function results(){show("res");
+  const right=EX.filter((q,n)=>st.a[n]===q.c).length,p=Math.round(right/N*100);
+  $("rp").textContent=p+"%";$("rt").textContent=right+" of "+N+" correct · "+fmt(st.el)+" used"+(st.up?" · time ran out":"");
+  const[v,t]=p>=80?["Ready to apply soon","Keep reviewing your lowest topic, then take this exam again to confirm."]:p>=70?["Close to passing range","Near the commonly reported 70% mark. Study your two lowest topics before applying."]:["Build your foundation first","Work through the ALAT manual chapters for your lowest topics, then retake."];
+  $("rv").textContent=v;$("rn").textContent=t;
+  const by=Object.keys(D).map(d=>{const ix=EX.map((q,n)=>q.d===d?n:-1).filter(n=>n>=0),r=ix.filter(n=>st.a[n]===EX[n].c).length;return{d,r,t:ix.length,miss:ix.filter(n=>st.a[n]!==EX[n].c)}}).sort((a,b)=>a.r/a.t-b.r/b.t);
+  $("rows").innerHTML=by.map(o=>{const pc=Math.round(o.r/o.t*100),c=pc>=80?"var(--good)":pc>=70?"var(--yel)":"var(--bad)";return`<div class="trow"><span>${D[o.d]}</span><div class="track"><i style="width:${pc}%;background:${c}"></i></div><span class="pct">${o.r}/${o.t}</span></div>`}).join("");
+  $("review").innerHTML=by.filter(o=>o.miss.length).map(o=>`<details><summary>${D[o.d]}: ${o.miss.length} missed</summary>${o.miss.map(n=>{const q=EX[n];return`<div class="miss"><p class="note">Question ${n+1}</p><p><b>${esc(q.t)}</b></p><p class="no">Your answer: ${st.a[n]<0?"none":L[st.a[n]]+". "+esc(q.o[st.a[n]])}</p><p class="ok">Correct: ${L[q.c]}. ${esc(q.o[q.c])}</p><p>${esc(q.x)}</p></div>`}).join("")}</details>`).join("")||"<p>No missed questions.</p>";
+  st.sum="ALAT practice exam: "+right+"/"+N+" ("+p+"%), "+fmt(st.el)+" used"+(st.up?" (time ran out)":"")+"\n"+by.map(o=>D[o.d]+": "+o.r+"/"+o.t+" ("+Math.round(o.r/o.t*100)+"%)").join("\n")+"\nUnanswered: "+(N-nAns());
+}
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(st.sum);$("cmsg").textContent="Copied. Paste it into a text or email."}catch(e){$("cmsg").textContent=st.sum}});
+$("again").addEventListener("click",()=>{st=fresh();save();show("start");$("resumeCard").hidden=true});
+const s=load();if(s)st=s;$("codeOut").value=code();
+if(st.done)results();else if(st.started&&(nAns()||st.el>0)){$("resumeCard").hidden=false;$("rsInfo").textContent=nAns()+" answered · "+fmt(LIMIT-st.el)+" left"}
+}
+</script>
+</body>
+</html>
