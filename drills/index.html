@@ -47,7 +47,7 @@ a{color:var(--teal);font-weight:700}
 @media(max-width:420px){.sets{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top"><h1>ALAT drill sets</h1><p>Six topics, two drill sets each. Instant feedback, then a re-quiz on anything you missed.</p></header>
-<nav class="links"><a href="../">Diagnostic test</a><a href="../exam/">Practice exam</a></nav>
+<nav class="links"><a href="../">Diagnostic test</a><a href="../exam/">Practice exam</a><a href="../memory/">Memory sets</a></nav>
 
 <section id="home">
   <div class="card hide" id="resumeCard"><div class="ch"><span>Drill in progress</span></div>
@@ -283,7 +283,7 @@ const FX={
 tec:[[
 ["Rats that are handled gently and often are much easier to restrain and rarely bite.","Rats: hold the shoulders like a hug. Tails are for brief lifts only, near the base."],
 ["A rabbit that struggles can break its own back, so always keep its hind legs controlled.","Burrito = no kicking room = no broken back."],
-["Shaving the spot and dabbing on a little petroleum jelly helps the blood bead up at the saphenous site.","Saphenous = the side of the shin: outside of the hind leg."],
+["Shaving the spot and dabbing on a little petroleum jelly helps the blood bead up at the saphenous site.","Saphenous = Side of the Shin."],
 ["This method uses a lancet, not a needle and syringe, and is done on awake, restrained mice.","Sub-mandibular = under the jaw. The mandible is the jawbone."],
 ["Many facilities limit how many times, and which eye, can be used for retro-orbital collection.","Retro = behind, orbital = eye socket. Behind the eye needs anesthesia."],
 ["A common guideline allows about 10% of total blood volume in one sample, with recovery time (often about 2 weeks) before the next.","Seven for blood: blood is about 7% of body weight."],
@@ -291,17 +291,17 @@ tec:[[
 ["Injections in mice and rats commonly use 25 to 27 gauge needles.","Big number, small needle."],
 ["IP injections in rodents go in the lower right quarter of the abdomen to avoid the cecum and bladder.","Pull back = peek before you push."],
 ["Ear tags are another permanent method. Check them regularly, because they can tear out or irritate the ear.","Punch pattern = number."],
-["1 mL of water weighs about 1 gram.","cc = cubic centimeter, the space 1 mL fills."],
-["To go from pounds to kilograms, divide by 2.2.","Kilos are bigger, so the pound number is bigger: multiply kg by 2.2."]
+["1 mL of water weighs about 1 gram.","mL and cc: two names, one amount."],
+["To go from pounds to kilograms, divide by 2.2.","A kilo is two pounds and a bit: multiply kg by 2.2."]
 ],[
-["Write dose math down, and have someone double-check it when you can.","Dose ÷ strength = how much to draw up."],
+["Write dose math down, and have someone double-check it when you can.","Want ÷ Have: the dose you want over the strength you have."],
 ["t.i.d. means three times a day.","q = quad = four. b = bi = two. t = tri = three."],
 ["Other route abbreviations: IV = intravenous, IP = intraperitoneal, SC or SQ = subcutaneous, IM = intramuscular.","p.o. = per os. Os is Latin for mouth, as in oral."],
 ["A correct intradermal injection raises a small bump (bleb) in the skin.","Intra-dermal = inside the dermis, the skin."],
 ["Animals may lick off topical medicine, so some need a collar or close watching.","Topical = on top."],
 ["Other depth signs include breathing rate and loss of the blink reflex.","Toe moves? Surgeon waits."],
 ["Anesthetized animals also lose body heat quickly, so they need a heat source.","Can't blink, must lube."],
-["Isoflurane is given with oxygen through a precision vaporizer, into an induction chamber and then a nose cone.","Gases flow out into the room, so gases need scavenging."],
+["Isoflurane is given with oxygen through a precision vaporizer, into an induction chamber and then a nose cone.","Iso is a gas: scavenge it, or you breathe it."],
 ["Flexible plastic feeding tubes are also used and may cause less injury.","Ball tip = bumper."],
 ["Warming the tail first makes the tail veins easier to see.","Tube holds the body. Tail sticks out for the needle."],
 ["Report missing or unreadable cage cards. Animals that can't be identified can ruin a study.","Read before you reach."],
@@ -317,13 +317,13 @@ bio:[[
 ["Hay and chew items keep rabbit and guinea pig cheek teeth worn down.","Hay eaters: every tooth grows."],
 ["Female Syrian hamsters are often larger and more aggressive than males.","Hamster = loner."],
 ["Gerbils usually recover from these seizures within a minute or two without treatment.","Stressed gerbil = possible seizure."],
-["Female mice grouped without a male may stop cycling regularly. This is called the Lee-Boot effect.","Whitten: the male's scent winds up the females' cycles."],
-["The Bruce effect is strongest in the first few days after mating, before the embryos implant.","Bruce = bruised pregnancy: strange male, lost litter."],
+["Female mice grouped without a male may stop cycling regularly. This is called the Lee-Boot effect.","Whitten = WITH him: male scent syncs the females."],
+["The Bruce effect is strongest in the first few days after mating, before the embryos implant.","Bruce breaks it up: strange male, lost litter."],
 ["Rabbits have no footpads. Their feet are covered in fur, which can wear away and cause sore hocks.","Dewlap = chin flap."]
 ],[
 ["Rabbits are prone to heatstroke when it gets above about 85°F (29°C).","Big ears = big radiators."],
 ["Rodent males can pull their testes up into the abdomen, so look at the distance, not just for testes.","Longer gap = guy."],
-["Under ultraviolet light, porphyrin glows pink-red, which helps tell it apart from blood.","Red tears come from the gland behind the eye."],
+["Under ultraviolet light, porphyrin glows pink-red, which helps tell it apart from blood.","Harderian gland: the harder the day, the redder the tears."],
 ["Guinea pig litters are small, usually about 2 to 4 pups.","Breed by six months, or the pelvis locks."],
 ["A hamster in torpor can look dead. Check gently for slow breathing.","Cold hamster = sleepy hamster."],
 ["Mice can't sweat or pant well, so they rely on nests, behavior and tail blood flow.","Tail = radiator."],
@@ -337,7 +337,7 @@ bio:[[
 hus:[[
 ["Pups left in past weaning age cause overcrowding and unplanned pregnancies.","Too many in the box? Report and split."],
 ["Bags of treated feed are labeled as irradiated or autoclavable.","Barrier in, germs out: even the food gets treated."],
-["Feed should be stored at or below about 70°F (21°C) to protect its nutrients.","Six months to eat it."],
+["Feed should be stored at or below about 70°F (21°C) to protect its nutrients.","Feed: six months from the mill."],
 ["Some facilities give guinea pigs extra vitamin C in water or as fresh produce.","Guinea pig feed: 90 days, or the C fades away."],
 ["Check hoppers daily so feed never runs out, including before weekends.","Food in the lid, not on the floor."],
 ["Reverse osmosis is another way facilities purify drinking water.","Acid or chlorine = fewer bugs in the bottle."],
@@ -366,7 +366,7 @@ hea:[[
 ["MHV spreads easily through feces and bedding, which is why sentinels get dirty bedding.","MHV = Mouse Hepatitis Virus, top of the watch list."],
 ["Its spores survive in the environment, so sporicidal disinfectants are needed.","Tyzzer's = Clostridium = spore trouble."],
 ["Diarrhea in young rabbits can be fatal within days.","Low fiber = loose stool."],
-["E. cuniculi spreads through the urine of infected rabbits.","Tilted head: think ear or E. cuniculi."],
+["E. cuniculi spreads through the urine of infected rabbits.","Tilt = Ear or E. cuniculi. Both start with E."],
 ["Trimming the hind toenails is sometimes used to reduce scratch damage in ulcerative dermatitis.","Black 6: the black mouse with the itchy back."],
 ["Fighting is more common after cage changes because familiar scents are removed.","Male mice bite behind."],
 ["Hydrocephalus is common in some strains, including C57BL/6.","Dome = fluid on the brain."],
@@ -378,9 +378,9 @@ hea:[[
 ["Common analgesics for lab animals include buprenorphine and meloxicam.","An-algesic = no pain. An-esthetic = no feeling."],
 ["Recovering animals are often housed alone until fully awake, so cagemates don't hurt them.","Warm and watched until walking."],
 ["Stereotypies can affect research data, not just welfare.","Stereo-typed = the same move over and over."],
-["Most routine procedures, such as a simple injection or blood draw, fall in Category C.","C = calm: momentary pain only."],
+["Most routine procedures, such as a simple injection or blood draw, fall in Category C.","C = Comfortable: a quick pinch at most."],
 ["Surgery under anesthesia with pain relief afterward is the classic Category D example.","D = drugs relieve it."],
-["Category E studies must be explained in the annual USDA report.","E = extreme: no relief."],
+["Category E studies must be explained in the annual USDA report.","E = Endured: no relief given."],
 ["Common secondary methods include cervical dislocation, opening the chest (thoracotomy) and exsanguination.","Make sure: always a second step."],
 ["Newborn rodents resist CO2, so they need a much longer exposure or a different method.","Gradual fill, less distress."],
 ["Necropsy samples can reveal colony infections that sentinel testing missed.","Necro = death. -opsy = to look."],
@@ -391,7 +391,7 @@ hea:[[
 san:[[
 ["Quats are also weakened by organic matter and some soaps, so clean and rinse first.","Quats can't quash spores."],
 ["Chlorine dioxide is often used to decontaminate rooms and equipment going into a barrier.","Chlorine dioxide destroys spores; quats do not."],
-["Alcohol is flammable. Keep it away from open flames and sparks.","70 beats 100."],
+["Alcohol is flammable. Keep it away from open flames and sparks.","70% soaks in. 100% evaporates before it works."],
 ["Detergents lift grime and disinfectants kill germs. Some products do both.","Detergent = dirt. Disinfectant = germs."],
 ["Washer chemicals come from an automatic dosing system. Never mix acids and alkalis by hand.","Acid eats the scale."],
 ["Items must be loaded so water reaches every surface, usually open side down.","Tunnel: in one end, out the other."],
@@ -416,9 +416,9 @@ san:[[
 ["Washers have door interlocks. Never bypass them.","Wait for the cycle to finish."]
 ]],
 reg:[[
-["Farm animals used for food or fiber research are also outside the AWA's lab animal rules.","AWA covers warm-blooded animals, except rats, mice and birds bred for research."],
+["Farm animals used for food or fiber research are also outside the AWA's lab animal rules.","AWA skips three: rats, mice and birds bred for research."],
 ["Category B covers animals bred, held or conditioned but not yet used in research.","B = bred and held."],
-["PHS Policy uses the Guide as its standard for animal care.","PHS = all vertebrates."],
+["PHS Policy uses the Guide as its standard for animal care.","PHS = every vertebrate, even fish."],
 ["Institutions with an Assurance report to OLAW every year.","Assurance = a promise to follow PHS Policy."],
 ["The attending veterinarian must have access to all animals.","The vet's word is final on medical care."],
 ["The IACUC reports to the Institutional Official.","IO = the boss of the program."],
@@ -432,8 +432,8 @@ reg:[[
 ["Allergy is one of the most common work-related health problems for people who work with lab animals.","Sneezing at work? Report it early."],
 ["Bites from nonhuman primates need immediate, extended washing because of herpes B risk.","Wash first, then report."],
 ["Symptoms include fever, rash and joint pain.","Rat bite fever = Streptobacillus."],
-["Infected mice and hamsters may look completely healthy.","LCMV hides in healthy-looking mice and hamsters."],
-["Q fever can spread through the air in dust contaminated with birth fluids.","Q fever: sheep and goats, Coxiella."],
+["Infected mice and hamsters may look completely healthy.","LCMV = Little Cute Mice (and hamsters) Virus."],
+["Q fever can spread through the air in dust contaminated with birth fluids.","Q fever: think barbeQue lamb. Sheep and goats."],
 ["Ringworm shows up as circular patches of hair loss on animals and itchy rings on people.","Ringworm = a ring-shaped fungus. No worm."],
 ["Each level adds stricter practices, PPE and facility features.","Higher number, higher hazard."],
 ["Formalin is a solution of formaldehyde in water.","Formaldehyde = fixative and carcinogen."],
@@ -451,7 +451,7 @@ tec:[[
 ["Which injection route uses the smallest volumes in mice?",["Intramuscular (IM)","Subcutaneous (SC)","Intraperitoneal (IP)","Oral gavage"],"Mouse muscles are tiny, so IM volumes are very small.","IM volumes in mice are often around 0.05 mL per site.","Tiny muscle, tiny volume."],
 ["Before giving any treatment, you should confirm:",["The right animal, drug, dose, route and time","Only the drug name","Only the time","Only the cage location"],"Checking all five prevents medication errors.","Record each treatment right away on the treatment record.","Five rights: animal, drug, dose, route, time."],
 ["How many milliliters are in 0.5 liters?",["500 mL","50 mL","5 mL","5,000 mL"],"1 liter = 1,000 mL, so 0.5 L = 500 mL.","Milli means one-thousandth, so 1 mL is a thousandth of a liter.","Milli = 1/1000."],
-["A drug is 5 mg/mL. The dose is 2 mg. How much do you give?",["0.4 mL","2.5 mL","10 mL","4 mL"],"2 mg ÷ 5 mg/mL = 0.4 mL.","A misplaced decimal point is a 10-fold dosing error, so double-check decimals.","What you want ÷ what you have."]
+["A drug is 5 mg/mL. The dose is 2 mg. How much do you give?",["0.4 mL","2.5 mL","10 mL","4 mL"],"2 mg ÷ 5 mg/mL = 0.4 mL.","A misplaced decimal point is a 10-fold dosing error, so double-check decimals.","Want ÷ Have: 2 over 5 = 0.4."]
 ],[
 ["Picking mice up with a tunnel or cupped hands, instead of by the tail:",["Reduces stress and anxiety","Is never allowed","Makes them more aggressive","Causes tail injuries"],"Research shows tunnel and cup handling makes mice calmer and less fearful.","Calmer mice are easier to work with and can give more reliable data.","Tunnel = calm. Tail = tense."],
 ["Before an injection, the site is often wiped with:",["70% alcohol","Bleach","Water only","Cage-wash detergent"],"Alcohol reduces surface bacteria at the injection site.","Use a new sterile needle for each animal unless your SOP says otherwise.","Wipe, then poke."],
@@ -530,7 +530,7 @@ san:[[
 ["Before moving from the dirty side of cage wash to the clean side, staff must:",["Change PPE (and sometimes shower), per SOP","Just walk through","Only wash their hands","Wear more gloves over the dirty ones"],"Crossing without changing would carry contamination to clean items.","Some barrier facilities require a shower before entry.","Change before you cross."]
 ],[
 ["A common bleach dilution for disinfecting surfaces is about:",["1 part bleach to 10 parts water","1 part bleach to 1,000 parts water","Pure bleach, undiluted","1 part water to 1 part bleach, mixed with ammonia"],"About 1:10 is commonly used for disinfection.","Diluted bleach loses strength, so it is usually mixed fresh, often daily.","One to ten for bleach."],
-["Disinfectant labels in the US are regulated by:",["The EPA","The FDA","The USDA","OLAW"],"The EPA registers disinfectants and their label claims.","The label lists which germs the product kills and the contact time needed.","EPA = the agency for germ killers."],
+["Disinfectant labels in the US are regulated by:",["The EPA","The FDA","The USDA","OLAW"],"The EPA registers disinfectants and their label claims.","The label lists which germs the product kills and the contact time needed.","EPA registers pesticides, and disinfectants are germ pesticides."],
 ["How should a spill of animal blood be cleaned?",["Wear PPE, absorb the spill, then disinfect the area","Wipe with a dry towel only","Leave it for the next shift","Rinse it down the floor drain with no PPE"],"Absorbing first lets the disinfectant reach the surface.","Report spills of hazardous agents per your biosafety SOP.","Absorb, then disinfect."],
 ["Ventilated bedding disposal stations protect workers by:",["Pulling dust and allergens away from the breathing zone","Cooling the room","Sterilizing bedding","Weighing waste"],"Air flows away from the worker into a filter.","Dumping bedding is one of the highest allergen-exposure tasks.","Dump under the hood."],
 ["In a cage-wash area, air should generally flow:",["From the clean side toward the dirty side","From the dirty side toward the clean side","Equally both ways","It doesn't matter"],"Air moving from clean to dirty keeps contamination out of clean areas.","Doors between the two sides should stay closed.","Air moves like people: clean to dirty."],
@@ -540,16 +540,16 @@ san:[[
 ]],
 reg:[[
 ["The Animal Welfare Act was first passed in:",["1966","1906","1999","2011"],"The Laboratory Animal Welfare Act became law in 1966.","The 1985 amendments required institutions to have IACUCs.","AWA started in 1966."],
-["Who first described the 3 Rs?",["Russell and Burch, in 1959","The USDA, in 2011","Louis Pasteur","AALAS"],"William Russell and Rex Burch introduced the 3 Rs.","Their book is The Principles of Humane Experimental Technique.","Russell and Burch: the 3 Rs."],
+["Who first described the 3 Rs?",["Russell and Burch, in 1959","The USDA, in 2011","Louis Pasteur","AALAS"],"William Russell and Rex Burch introduced the 3 Rs.","Their book is The Principles of Humane Experimental Technique.","R and B wrote the 3 Rs."],
 ["An IACUC quorum means:",["More than half of the voting members are present","Exactly 3 members","Only the chair","All members, without exception"],"Business at a convened meeting requires a quorum.","Approving a protocol at a meeting needs a majority vote of the quorum.","Quorum = more than half."],
 ["USDA inspections of research facilities are usually:",["Unannounced","Scheduled a year ahead","Never done","Done only by phone"],"Inspectors can arrive without notice.","USDA inspection reports are made public.","USDA shows up without warning."],
 ["An animal use protocol must describe:",["The species and number of animals, the procedures, pain relief and euthanasia","Only the investigator's name","Only the funding source","Only the room number"],"The IACUC reviews all of these before approving work.","Investigators must also justify the species and the number of animals.","Who, how many, what, why and how it ends."],
 ["Under the AWA and PHS Policy, IACUC records are generally kept for at least:",["3 years after the activity ends","1 month","100 years","They are not kept"],"Records must be kept for at least 3 years after the activity is completed.","Records must be available to inspectors from the USDA or OLAW.","Keep records three years."],
 ["An IACUC member who is on the research team for a protocol should:",["Not vote on that protocol, because of conflict of interest","Vote first","Chair the review","Approve it alone"],"Members with a conflict cannot take part in the review, except to give information.","Conflict-of-interest rules keep protocol review fair.","You can't grade your own homework."],
-["AAALAC International site visits usually happen:",["Every 3 years","Every month","Only once ever","Every 20 years"],"Accredited programs are revisited about every 3 years.","Accredited programs also file annual reports with AAALAC.","AAALAC visits every three years."]
+["AAALAC International site visits usually happen:",["Every 3 years","Every month","Only once ever","Every 20 years"],"Accredited programs are revisited about every 3 years.","Accredited programs also file annual reports with AAALAC.","AAALAC: three A's, every three years."]
 ],[
 ["An N95 respirator must be:",["Fit-tested to make sure it seals to your face","Worn loose","Shared between workers","Used only once a year"],"A respirator that doesn't seal does not protect you.","Fit testing is usually repeated every year.","No fit, no protection."],
-["Hantavirus is associated with:",["Wild rodents, such as deer mice","Lab rabbits","Fish","Guinea pig feed"],"Hantavirus spreads from wild rodent urine, droppings and saliva.","This is another reason wild rodents must be kept out of facilities.","Hanta = wild rodents."],
+["Hantavirus is associated with:",["Wild rodents, such as deer mice","Lab rabbits","Fish","Guinea pig feed"],"Hantavirus spreads from wild rodent urine, droppings and saliva.","This is another reason wild rodents must be kept out of facilities.","Hanta haunts wild mice."],
 ["Salmonella and similar germs can spread from animal feces to people through:",["Contaminated hands, if you don't wash them","The air conditioning only","Reading cage cards","Wearing gloves"],"Fecal-oral spread happens when contaminated hands reach the mouth.","Handwashing is the best single way to prevent many zoonoses.","Feces to fingers to food: wash your hands."],
 ["Tuberculosis (TB) screening is commonly required for people working with:",["Nonhuman primates","Mice","Fish","Insects"],"Primates and people can pass TB to each other.","Primates can catch TB from people, too.","Primates and TB testing go together."],
 ["A pregnant animal worker should:",["Talk with occupational health about risks such as LCMV, Toxoplasma and anesthetic gases","Keep it secret","Quit immediately","Do nothing differently, ever"],"Some exposures carry special risks in pregnancy.","Cats can carry Toxoplasma, a known risk during pregnancy.","Pregnant? Tell occ health."],
