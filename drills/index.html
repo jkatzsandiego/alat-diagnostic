@@ -114,7 +114,7 @@ h2{font-size:26px;margin:22px 0 6px}
 {
 const TOPICS=[
 {id:"tec",name:"Handling, identification and techniques",sets:[[
-["How do you usually restrain a rat for a procedure?",["Grasp it gently but firmly around the shoulders and chest","Hold it only by the tip of the tail","Pick it up by the scruff like a rabbit's ears","Squeeze it around the abdomen"],"Rats are held around the shoulders and thorax, with the hind end supported. The tail alone is only for brief lifts, and only near the base."],
+["How do you usually restrain a rat for a procedure?",["Grasp it gently but firmly around the shoulders and chest","Hold it only by the tip of the tail","Lift it by one hind leg","Squeeze it around the abdomen"],"Rats are held around the shoulders and thorax, with the hind end supported. The tail alone is only for brief lifts, and only near the base."],
 ["What is a common way to restrain a rabbit for a quick exam or injection?",["Wrap it snugly in a towel, sometimes called a \"bunny burrito\"","Hold it upside down by the hind legs","Lift it by the ears","Let it hop freely on the table"],"A towel wrap keeps the rabbit calm and stops it from kicking and injuring its spine. Restraint boxes are also used."],
 ["Which vein on the hind leg is commonly used to collect small blood samples from mice and rats?",["Saphenous vein","Marginal ear vein","Jugular vein only","Lateral tail vein"],"The saphenous vein runs along the outside of the hind leg. It allows repeated small samples without anesthesia."],
 ["The submandibular (facial) vein is used to collect blood from:",["The cheek area of a mouse","A rabbit's ear","A rat's tail","A guinea pig's foot"],"A quick puncture at the back of the jaw (cheek) gives a blood sample in mice."],
@@ -200,7 +200,7 @@ const TOPICS=[
 ["Tyzzer's disease is caused by:",["Clostridium piliforme bacteria","A vitamin deficiency","Mites","Low humidity"],"It causes diarrhea and liver disease in many lab species."],
 ["A common cause of diarrhea in rabbits is:",["A low-fiber diet or stress","Too much hay","Bright light","High humidity only"],"Rabbit gut health depends on fiber. Diarrhea in rabbits can quickly become serious."],
 ["A rabbit holds its head tilted to one side. Possible causes include:",["An ear infection or the parasite Encephalitozoon cuniculi","Normal resting","Overeating","Low humidity"],"Head tilt needs veterinary attention."],
-["Which mouse strain is especially prone to ulcerative dermatitis (itchy skin sores)?",["C57BL/6","Nude mice only","Sprague-Dawley","Syrian hamster"],"C57BL/6 mice commonly develop ulcerative dermatitis on the back and neck."],
+["Which mouse strain is especially prone to ulcerative dermatitis (itchy skin sores)?",["C57BL/6","BALB/c","Swiss Webster","Nude (athymic)"],"C57BL/6 mice commonly develop ulcerative dermatitis on the back and neck."],
 ["Fight wounds in group-housed male mice are usually found on the:",["Tail, rump and genitals","Ears only","Nose only","Front feet only"],"Report fight wounds. Males may need to be separated."],
 ["A young mouse with a dome-shaped head most likely has:",["Hydrocephalus","Scurvy","Ringtail","Malocclusion"],"Hydrocephalus is fluid buildup in the brain. Report it."],
 ["Pink or red tissue protruding from a mouse's anus is:",["A rectal prolapse that should be reported","Normal after feeding","A sign of pregnancy","A vaginal plug"],"Rectal prolapse often goes with intestinal disease."],
@@ -295,7 +295,7 @@ tec:[[
 ["To go from pounds to kilograms, divide by 2.2.","Kilos are bigger, so the pound number is bigger: multiply kg by 2.2."]
 ],[
 ["Write dose math down, and have someone double-check it when you can.","Dose ÷ strength = how much to draw up."],
-["t.i.d. means three times a day.","q.i.d. = four (quattuor). b.i.d. = twice (bis). t.i.d. = three (ter)."],
+["t.i.d. means three times a day.","q = quad = four. b = bi = two. t = tri = three."],
 ["Other route abbreviations: IV = intravenous, IP = intraperitoneal, SC or SQ = subcutaneous, IM = intramuscular.","p.o. = per os. Os is Latin for mouth, as in oral."],
 ["A correct intradermal injection raises a small bump (bleb) in the skin.","Intra-dermal = inside the dermis, the skin."],
 ["Animals may lick off topical medicine, so some need a collar or close watching.","Topical = on top."],
@@ -367,7 +367,7 @@ hea:[[
 ["Its spores survive in the environment, so sporicidal disinfectants are needed.","Tyzzer's = Clostridium = spore trouble."],
 ["Diarrhea in young rabbits can be fatal within days.","Low fiber = loose stool."],
 ["E. cuniculi spreads through the urine of infected rabbits.","Tilted head: think ear or E. cuniculi."],
-["Trimming the hind toenails is sometimes used to reduce scratch damage in ulcerative dermatitis.","B6 = Black 6 = bad skin."],
+["Trimming the hind toenails is sometimes used to reduce scratch damage in ulcerative dermatitis.","Black 6: the black mouse with the itchy back."],
 ["Fighting is more common after cage changes because familiar scents are removed.","Male mice bite behind."],
 ["Hydrocephalus is common in some strains, including C57BL/6.","Dome = fluid on the brain."],
 ["Rectal prolapse in mice can be linked to infections such as Helicobacter or Citrobacter.","Red tissue out the back = report now."],
@@ -382,7 +382,7 @@ hea:[[
 ["Surgery under anesthesia with pain relief afterward is the classic Category D example.","D = drugs relieve it."],
 ["Category E studies must be explained in the annual USDA report.","E = extreme: no relief."],
 ["Common secondary methods include cervical dislocation, opening the chest (thoracotomy) and exsanguination.","Make sure: always a second step."],
-["CO2 alone is not recommended for newborn rodents, because newborns resist its effects.","Gradual fill, less distress."],
+["Newborn rodents resist CO2, so they need a much longer exposure or a different method.","Gradual fill, less distress."],
 ["Necropsy samples can reveal colony infections that sentinel testing missed.","Necro = death. -opsy = to look."],
 ["Report any unexpected death, even a single one.","Mortality = mortal = death."],
 ["Body condition is commonly scored from 1 (emaciated) to 5 (obese).","Feel the bones: spine and hips."],
@@ -390,7 +390,7 @@ hea:[[
 ]],
 san:[[
 ["Quats are also weakened by organic matter and some soaps, so clean and rinse first.","Quats can't quash spores."],
-["Chlorine dioxide is often used to decontaminate rooms and equipment going into a barrier.","Chlorine dioxide = deep clean."],
+["Chlorine dioxide is often used to decontaminate rooms and equipment going into a barrier.","Chlorine dioxide destroys spores; quats do not."],
 ["Alcohol is flammable. Keep it away from open flames and sparks.","70 beats 100."],
 ["Detergents lift grime and disinfectants kill germs. Some products do both.","Detergent = dirt. Disinfectant = germs."],
 ["Washer chemicals come from an automatic dosing system. Never mix acids and alkalis by hand.","Acid eats the scale."],
@@ -467,7 +467,7 @@ bio:[[
 ["About how long does a laboratory mouse usually live?",["About 2 years","About 6 months","About 10 years","About 20 years"],"Most lab mice live about 1.5 to 3 years.","Rats commonly live about 2 to 3 years.","Mice: about two birthdays."],
 ["What is the typical gestation period of a Syrian hamster?",["About 16 days","About 31 days","About 63 days","About 21 days"],"Hamsters have the shortest gestation of the common lab rodents, about 15 to 18 days.","It is one of the shortest pregnancies of any placental mammal.","Hamster: sixteen, sweet and short."],
 ["What is the typical gestation period of a rabbit?",["About 31 days","About 16 days","About 63 days","About 5 months"],"Rabbits are pregnant for about a month (29 to 35 days).","Rabbits don't have a regular estrous cycle, because mating triggers ovulation.","Rabbit: about a month."],
-["Which of these lab species has no visible tail?",["Guinea pig","Rat","Gerbil","Hamster with a long tail"],"Guinea pigs have no external tail.","Guinea pigs come from South America and are also called cavies.","Guinea pig: no tail, all tummy."],
+["Which of these lab species has no visible tail?",["Guinea pig","Rat","Gerbil","Mouse"],"Guinea pigs have no external tail.","Guinea pigs come from South America and are also called cavies.","Guinea pig: no tail, all tummy."],
 ["Gerbils have a scent gland on their belly. They use it to:",["Mark their territory by rubbing it on objects","Produce milk","Store water","Digest fiber"],"The ventral gland is a scent-marking gland.","The gland is larger in males.","Belly gland = gerbil's signature."],
 ["Rats breathe mainly through their:",["Nose, because they are obligate nose breathers","Mouth","Skin","Ears"],"Rats depend on breathing through their nose.","That is why nasal discharge or a blocked nose can seriously distress a rat.","Rats breathe through the nose only."],
 ["How many nipples does a female mouse usually have?",["10 (5 pairs)","4 (2 pairs)","12 (6 pairs)","20 (10 pairs)"],"Mice have 5 pairs of mammary glands.","Rats have 12 nipples (6 pairs).","Mouse 10, rat 12: bigger animal, bigger number."]
@@ -507,7 +507,7 @@ hea:[[
 ["Drooling (slobbers) and weight loss in a rabbit or guinea pig may mean:",["Overgrown teeth (malocclusion)","Normal grooming","Pregnancy","Too much water"],"Overgrown cheek teeth make chewing painful.","Trained staff can trim or file overgrown teeth.","Slobbers = check the teeth."],
 ["Cyanosis means:",["A bluish color from lack of oxygen","Hair loss","Weight gain","Diarrhea"],"Blue or gray ears, feet or tail suggest poor oxygen.","Cyanosis is an emergency. Report it at once.","Cyan = blue."],
 ["Torticollis means:",["Head tilt (twisted neck)","Tail loss","Toe infection","Teeth grinding"],"Torticollis is a twisted neck that causes head tilt.","Head tilt is especially common in rabbits.","Torti-collis = twisted neck."],
-["Alopecia means:",["Hair loss","Diarrhea","Fever","Pregnancy"],"Alopecia is the medical term for hair loss.","Causes include barbering, mites, dermatitis and hormone changes.","Alopecia: the hair is all off."],
+["Alopecia means:",["Hair loss","Diarrhea","Fever","Pregnancy"],"Alopecia is the medical term for hair loss.","Causes include barbering, mites, dermatitis and hormone changes.","A-LO-pecia = A LOss of hair."],
 ["A mouse is less active during the light period. This is:",["Normal, because mice are nocturnal","Always a sign of illness","A sign of dehydration","Lethargy that must be treated"],"Compare activity with what is normal for the time of day.","Lethargy means abnormally low energy compared with what is normal.","Know normal before you call it abnormal."]
 ],[
 ["Which sign means a rodent may be near death (moribund)?",["It cannot get up or right itself and does not respond","It is grooming","It is eating","It is building a nest"],"Inability to stand and unresponsiveness are classic moribund signs.","Moribund animals are usually euthanized under the protocol's humane endpoints.","Can't get up = moribund."],
@@ -533,7 +533,7 @@ san:[[
 ["Disinfectant labels in the US are regulated by:",["The EPA","The FDA","The USDA","OLAW"],"The EPA registers disinfectants and their label claims.","The label lists which germs the product kills and the contact time needed.","EPA = the agency for germ killers."],
 ["How should a spill of animal blood be cleaned?",["Wear PPE, absorb the spill, then disinfect the area","Wipe with a dry towel only","Leave it for the next shift","Rinse it down the floor drain with no PPE"],"Absorbing first lets the disinfectant reach the surface.","Report spills of hazardous agents per your biosafety SOP.","Absorb, then disinfect."],
 ["Ventilated bedding disposal stations protect workers by:",["Pulling dust and allergens away from the breathing zone","Cooling the room","Sterilizing bedding","Weighing waste"],"Air flows away from the worker into a filter.","Dumping bedding is one of the highest allergen-exposure tasks.","Dump under the hood."],
-["In a cage-wash area, air should generally flow:",["From the clean side toward the dirty side","From the dirty side toward the clean side","Equally both ways","It doesn't matter"],"Air moving from clean to dirty keeps contamination out of clean areas.","Doors between the two sides should stay closed.","Two sides, never mix."],
+["In a cage-wash area, air should generally flow:",["From the clean side toward the dirty side","From the dirty side toward the clean side","Equally both ways","It doesn't matter"],"Air moving from clean to dirty keeps contamination out of clean areas.","Doors between the two sides should stay closed.","Air moves like people: clean to dirty."],
 ["Why change mop water often?",["Dirty water spreads contamination instead of removing it","It gets too cold","It evaporates","Mop water never needs changing"],"Mopping with dirty water redistributes germs.","Mop from the cleanest part of the room toward the exit.","Dirty water = dirty floor."],
 ["Where should PPE worn in an animal room be removed?",["At the exit of that area, before going elsewhere","At home","In the break room","In the clean cage storage area"],"Taking PPE off at the exit keeps contamination in that area.","Wash your hands after removing gloves.","Leave the PPE where you used it."],
 ["Which tools can verify that a surface was cleaned well?",["ATP swabs or RODAC contact plates","A thermometer","A scale","A cage card"],"ATP meters detect leftover organic material; RODAC plates grow bacteria from the surface.","ATP results come in seconds; culture plates take days.","Swab it to prove it."]

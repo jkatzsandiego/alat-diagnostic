@@ -103,17 +103,18 @@ f:a=>`About how long is gestation in the ${a}?`,r:b=>`Which species has a gestat
 ["rabbit","about 31 days","Rabbit: about a month."],
 ["guinea pig","59 to 72 days","Guinea pig: about two months, so pups are born ready to run."]]},
 {id:"temp",title:"Temperatures to know",mnemonic:"Climb the thermometer: room in the 70s, mice want 86, the cage washer hits 180, the autoclave hits 250. \"70s room, 86 mouse, 180 wash, 250 steam.\"",cols:["What","Temperature"],
-f:a=>`What is the temperature for the ${a}?`,r:b=>`Which of these is ${b}?`,pairs:[
+f:a=>`What temperature goes with the ${a}?`,r:b=>`Which of these is ${b}?`,pairs:[
 ["recommended rodent room range","68 to 79°F (20 to 26°C)","Room = comfortable for people in a sweater: the 70s."],
 ["mouse comfort zone (thermoneutral)","about 86°F (30°C)","Mice like it hot: 30°C, which is why nests matter."],
-["cage washer final rinse","180°F (82°C)","180 = sanitize. Washer is hot, but under boiling in Celsius terms."],
+["cage washer final rinse","180°F (82°C)","180\u00b0F is below boiling (212\u00b0F): hot enough to sanitize, not sterilize."],
 ["steam autoclave","250°F (121°C)","250 = sterilize. Steam under pressure beats boiling."]]},
-{id:"air",title:"Air pressure and traffic flow",mnemonic:"Positive pushes germs out, so it protects what is inside (barrier). Negative pulls air in, so it keeps germs inside (containment). People and supplies always go clean to dirty, never back.",cols:["Situation","Answer"],
+{id:"air",title:"Air pressure and traffic flow",mnemonic:"Positive pushes air out, so it protects what is inside (barrier). Negative pulls air in, so it keeps germs inside (containment). People and supplies always go clean to dirty, never back.",cols:["Situation","Answer"],
 f:a=>`${a}?`,pairs:[
-["A barrier room for immunodeficient mice is kept at what pressure","Positive","Positive protects the precious mice inside."],
-["A room holding animals with an infectious disease is kept at what pressure","Negative","Negative keeps the nasty stuff in."],
-["Which way should people and supplies move through a facility","Clean areas to dirty areas","Clean to dirty, never back."],
-["A tissue at the door gap is pulled INTO the room. The room is at what pressure","Negative","Air flows toward lower pressure."]]},
+["A barrier room for immunodeficient mice is kept at what pressure","Positive","Positive protects the precious mice inside.",["Negative","Equal to the corridor"]],
+["A room holding animals with an infectious disease is kept at what pressure","Negative","Negative keeps the nasty stuff in.",["Positive","Equal to the corridor"]],
+["Which way should people and supplies move through a facility","Clean areas to dirty areas","Clean to dirty, never back.",["Dirty areas to clean areas","Either direction, if hands are washed"]],
+["A tissue at the door gap is pulled INTO the room. The room is at what pressure","Negative","Air flows toward lower pressure, so the room is lower: negative.",["Positive","Equal to the corridor"]],
+["A tissue at the door gap is blown OUT of the room. The room is at what pressure","Positive","Air pushed out means the room is higher: positive.",["Negative","Equal to the corridor"]]]},
 {id:"3rs",title:"The 3 Rs",mnemonic:"Swap it, shrink it, soften it. Replacement swaps animals for other methods, Reduction shrinks the numbers, Refinement softens the pain. Russell and Burch, 1959.",cols:["R","Meaning"],
 f:a=>`What does ${a} mean?`,r:b=>`Which R means ${b}?`,pairs:[
 ["Replacement","using non-animal methods, such as cell cultures or computer models","Replace = swap animals out."],
@@ -137,7 +138,7 @@ f:a=>`Who is responsible for ${a}?`,r:b=>`What is ${b} responsible for?`,pairs:[
 ["guidelines for euthanasia methods","AVMA","AVMA = the veterinarians' association."],
 ["technician certification (ALAT, LAT, LATG)","AALAS","AALAS = your exam."]]},
 {id:"route",title:"Injection and dosing routes",mnemonic:"Read the Latin: intra = into, sub = under, per os = by mouth. IV vein, IP belly cavity, SC under skin, IM muscle, ID in the skin, PO mouth.",cols:["Route","Where it goes"],
-f:a=>`Where does an ${a} dose go?`,r:b=>`Which route goes ${b}?`,pairs:[
+f:a=>`Where does a dose given ${a} go?`,r:b=>`Which route delivers a dose ${b}?`,pairs:[
 ["IV (intravenous)","into a vein","Intra-venous = into the vein."],
 ["IP (intraperitoneal)","into the abdominal cavity","Peritoneum = lining of the belly."],
 ["SC or SQ (subcutaneous)","under the skin","Sub = under, cutaneous = skin."],
@@ -150,15 +151,15 @@ f:a=>`What does ${a} mean on a treatment order?`,r:b=>`Which abbreviation means 
 ["b.i.d.","twice a day","b = bi = two, like a bicycle."],
 ["t.i.d.","three times a day","t = three, like a tricycle."],
 ["q.i.d.","four times a day","q = quad = four."],
-["p.r.n.","as needed","p.r.n. = pain relief if needed."]]},
-{id:"zoo",title:"Zoonoses and their sources",mnemonic:"Match the bug to the animal: Herpes B and TB with primates, LCMV with mice and hamsters, rat bite fever with rats, Q fever with sheep and goats, hantavirus with wild rodents, ringworm is a fungus from many species.",cols:["Disease","Main animal source"],
+["p.r.n.","as needed","p.r.n. = per real need: only when needed."]]},
+{id:"zoo",title:"Zoonoses and their sources",mnemonic:"Match the bug to the animal: Herpes B with macaques, LCMV with mice and hamsters, rat bite fever with rats, Q fever with sheep and goats, hantavirus with wild rodents, toxoplasmosis with cats.",cols:["Disease","Main animal source"],
 f:a=>`${a} is mainly linked to which animals?`,r:b=>`Which zoonosis is mainly linked to ${b}?`,pairs:[
 ["Herpes B virus","macaque monkeys","B for Bad bite from a macaque."],
 ["LCMV","mice and hamsters","LCMV hides in healthy-looking mice and hamsters."],
 ["Rat bite fever","rats","It's in the name."],
 ["Q fever","sheep and goats","Q fever: birth fluids of sheep and goats."],
 ["Hantavirus","wild rodents such as deer mice","Hanta = wild rodents, which is why pest control matters."],
-["Tuberculosis","nonhuman primates (and people)","Primates and TB tests go together."]]},
+["Toxoplasmosis","cats","Toxo = tabby. A special risk during pregnancy."]]},
 {id:"dis",title:"Diseases and their causes",mnemonic:"Each species has a classic problem: rabbits get snuffles (Pasteurella), guinea pigs get scurvy (no vitamin C), young rats get ringtail (low humidity), rats chatter from Mycoplasma, hamsters get wet tail, and Tyzzer's is Clostridium piliforme.",cols:["Condition","Cause"],
 f:a=>`What causes ${a}?`,r:b=>`Which condition is caused by ${b}?`,pairs:[
 ["snuffles in rabbits","Pasteurella multocida","Snuffles = sniffles; Pasteurella."],
@@ -184,27 +185,27 @@ f:a=>`What does "${a}" mean?`,r:b=>`Which term means ${b}?`,pairs:[
 ["induced ovulator","mating triggers the release of eggs","Rabbits: mating induces ovulation."],
 ["Whitten effect","male scent synchronizes female estrous cycles","Whitten: male scent winds up the cycles."],
 ["Bruce effect","a strange male's scent ends an early pregnancy","Bruce = bruised pregnancy."]]},
-{id:"clean",title:"Cleaning and sterilizing",mnemonic:"Know what each tool proves or kills. Sterilization kills everything, spores included. Sanitization lowers germs to safe levels. Quats can't kill spores; chlorine dioxide can. Tape proves heat, spores prove sterility. Bleach never meets ammonia.",cols:["Item","Key fact"],
-f:a=>`What is the key fact about ${a}?`,r:b=>`Which of these ${b}?`,pairs:[
-["sterilization","kills all microorganisms, including spores","Sterile = nothing alive."],
-["sanitization","reduces microorganisms to safe levels","Sanitize = safe, not sterile."],
-["quaternary ammonium (quats)","does not kill bacterial spores","Quats can't quash spores."],
-["chlorine dioxide","kills bacterial spores (sporicidal)","Chlorine dioxide = deep clean."],
+{id:"clean",title:"Cleaning and sterilizing",mnemonic:"Know what each one does or proves. Sterilization destroys everything, spores included. Sanitization lowers germs to safe levels. Quats can't kill spores; chlorine dioxide can. Tape proves heat, spores prove sterility. Bleach never meets ammonia.",cols:["Item","Key fact"],
+f:a=>`Which statement fits ${a}?`,pairs:[
+["sterilization","the process that destroys all microbial life, including spores","Sterile = nothing alive."],
+["sanitization","the process that reduces microbes to safe levels","Sanitize = safe, not sterile."],
+["quaternary ammonium (quats)","a common disinfectant that does not kill spores","Quats can't quash spores."],
+["chlorine dioxide","a disinfectant strong enough to kill spores","Chlorine dioxide destroys spores; quats do not."],
 ["autoclave tape","shows heat exposure only, not sterility","Tape = touched by heat."],
-["biological indicators","prove sterilization by testing real spores","Spores survive = cycle failed."],
+["biological indicators","prove a cycle sterilized, by testing real spores","Spores dead = cycle worked."],
 ["bleach","must never be mixed with ammonia","Bleach + ammonia = toxic gas."]]},
 {id:"acr",title:"Safety acronyms",mnemonic:"RACE when there's a fire: Rescue, Alarm, Contain, Extinguish or Evacuate. PASS for the extinguisher: Pull, Aim, Squeeze, Sweep.",cols:["Letter","Stands for"],
-f:a=>`In ${a}, what does the letter stand for?`,pairs:[
-["RACE, the R","Rescue","People first."],
-["RACE, the A","Alarm","Pull the alarm."],
-["RACE, the C","Contain","Close doors to contain it."],
-["RACE, the E","Extinguish or evacuate","Fight it if small, or leave."],
-["PASS, the P","Pull the pin","Pin first."],
-["PASS, the A","Aim at the base of the fire","Aim low, at the fuel."],
-["PASS, the first S","Squeeze the handle","Squeeze to spray."],
-["PASS, the final S","Sweep side to side","Sweep the base."]]},
+f:a=>`What does ${a} stand for?`,pairs:[
+["the R in RACE","Rescue anyone in danger","People first."],
+["the A in RACE","Alarm: pull it or call","Tell everyone before you fight it."],
+["the C in RACE","Contain the fire by closing doors","Closed doors slow fire and smoke."],
+["the E in RACE","Extinguish or evacuate","Fight it if small, or leave."],
+["the P in PASS","Pull the pin","Pin first, or nothing sprays."],
+["the A in PASS","Aim at the base of the fire","Aim low, at the fuel."],
+["the first S in PASS","Squeeze the handle","Squeeze to spray."],
+["the final S in PASS","Sweep side to side","Sweep across the base."]]},
 {id:"math",title:"Numbers and formulas",mnemonic:"Five tools for any dose problem: 1 kg = 1,000 g; 1 kg = 2.2 lb; 1 mL = 1 cc; blood is about 7% of body weight; volume to give = dose ÷ concentration.",cols:["Need","Rule"],
-f:a=>`What is the rule for ${a}?`,r:b=>`Which conversion is "${b}"?`,pairs:[
+f:a=>`What is the rule for ${a}?`,pairs:[
 ["kilograms to grams","1 kg = 1,000 g","Kilo = thousand."],
 ["kilograms to pounds","1 kg = 2.2 lb","Kilos are heavier: multiply by 2.2."],
 ["mL and cc","1 mL = 1 cc","Same amount, two names."],
@@ -224,7 +225,7 @@ const show=v=>["home","study","drill","sum"].forEach(x=>$(x).classList.toggle("h
 function items(set){const out=[];set.pairs.forEach((p,i)=>{out.push(i*2);if(set.r)out.push(i*2+1)});return out}
 function build(set,code){const i=code>>1,rev=code&1,p=set.pairs[i];
   const prompt=rev?set.r(p[1]):set.f(p[0]),ans=rev?p[0]:p[1],col=rev?0:1;
-  const others=[...new Set(set.pairs.map(x=>x[col]).filter(v=>v!==ans))];
+  const others=(!rev&&p[3])?p[3]:[...new Set(set.pairs.map(x=>x[col]).filter(v=>v!==ans))];
   return{prompt:cap(prompt),ans,hook:p[2],opts:shuf([ans,...shuf(others).slice(0,3)])}}
 function home(){show("home");window.scrollTo({top:0});const c=S.cur;$("resumeCard").classList.toggle("hide",!c);
   if(c)$("resumeTxt").textContent=get(c.id).title+" · "+(c.round===1?"first pass":"re-quiz round "+(c.round-1))+", question "+(c.pos+1)+" of "+c.queue.length;
