@@ -147,6 +147,7 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
   </div>
   <h2>Review missed questions by topic</h2>
   <div id="review"></div>
+  <p class="note"><a href="../drills/" style="color:var(--teal);font-weight:700">Go to the drill sets</a> to practice your lowest topics.</p>
   <p class="note">The real ALAT format and passing standard have not been confirmed from AALAS. A steady 80% or higher on practice exams is a good sign you are ready to apply.</p>
 </section>
 
@@ -339,7 +340,7 @@ function results(){show("res");
   const by=Object.keys(D).map(d=>{const ix=EX.map((q,n)=>q.d===d?n:-1).filter(n=>n>=0),r=ix.filter(n=>st.a[n]===EX[n].c).length;return{d,r,t:ix.length,miss:ix.filter(n=>st.a[n]!==EX[n].c)}}).sort((a,b)=>a.r/a.t-b.r/b.t);
   $("rows").innerHTML=by.map(o=>{const pc=Math.round(o.r/o.t*100),c=pc>=80?"var(--good)":pc>=70?"var(--yel)":"var(--bad)";return`<div class="trow"><span>${D[o.d]}</span><div class="track"><i style="width:${pc}%;background:${c}"></i></div><span class="pct">${o.r}/${o.t}</span></div>`}).join("");
   $("review").innerHTML=by.filter(o=>o.miss.length).map(o=>`<details><summary>${D[o.d]}: ${o.miss.length} missed</summary>${o.miss.map(n=>{const q=EX[n];return`<div class="miss"><p class="note">Question ${n+1}</p><p><b>${esc(q.t)}</b></p><p class="no">Your answer: ${st.a[n]<0?"none":L[st.a[n]]+". "+esc(q.o[st.a[n]])}</p><p class="ok">Correct: ${L[q.c]}. ${esc(q.o[q.c])}</p><p>${esc(q.x)}</p></div>`}).join("")}</details>`).join("")||"<p>No missed questions.</p>";
-  st.sum="ALAT practice exam: "+right+"/"+N+" ("+p+"%), "+fmt(st.el)+" used"+(st.up?" (time ran out)":"")+"\n"+by.map(o=>D[o.d]+": "+o.r+"/"+o.t+" ("+Math.round(o.r/o.t*100)+"%)").join("\n")+"\nUnanswered: "+(N-nAns());
+  st.sum="ALAT practice exam: "+right+"/"+N+" ("+p+"%), "+fmt(st.el)+" used"+(st.up?" (time ran out)":"")+"\n"+by.map(o=>D[o.d]+": "+o.r+"/"+o.t+" ("+Math.round(o.r/o.t*100)+"%)"+(o.miss.length?" missed #"+o.miss.map(n=>n+1).join(", #"):"")).join("\n")+"\nUnanswered: "+(N-nAns());
 }
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(st.sum);$("cmsg").textContent="Copied. Paste it into a text or email."}catch(e){$("cmsg").textContent=st.sum}});
 $("again").addEventListener("click",()=>{st=fresh();save();show("start");$("resumeCard").hidden=true});

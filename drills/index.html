@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALAT drill sets</title>
+<meta name="description" content="Twelve short ALAT practice drills, two for each of six topics, with instant feedback and a re-quiz on missed questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient coach; calm, specific, encouraging.
+   IDEA: cage cards on a rack - each drill set is a card, each question a card on the bench.
+   PICTURE: the live question card with instant teaching feedback underneath.
+   COLOUR and TYPE: white, deep lab teal, cage-card yellow; Atkinson Hyperlegible + Barlow Condensed.
+   LAYOUT: one column; topic rack of cards with two set buttons each; drill card; summary. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0e1617);--card:light-dark(#fff,#162224);--ink:light-dark(#122022,#e7eeee);--soft:light-dark(#566668,#9fb1b3);--teal:light-dark(#0b5d63,#5cc2c8);--yel:light-dark(#ffd84a,#e8c33a);--line:light-dark(#d5dddd,#2a3a3c);--good:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px) 64px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a{color:var(--teal);font-weight:700}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top h1{font-size:clamp(32px,6vw,46px)}.top p{margin:4px 0 6px;color:var(--soft);font-size:15px}
+.links{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);overflow:hidden;position:relative;margin-bottom:14px}
+.card::before{content:"";position:absolute;top:0;left:50%;width:64px;height:10px;margin-left:-32px;background:var(--line);border-radius:0 0 8px 8px}
+.ch{background:var(--yel);color:#1c1a08;padding:18px 20px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600}
+.cb{padding:18px 20px}
+.btn{border:1.5px solid var(--teal);background:transparent;color:var(--teal);padding:0 18px;font-weight:700}
+.btn.pri{background:var(--teal);color:var(--card)}
+.note{font-size:14px;color:var(--soft)}
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.set{text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.set b{font-size:16px}.set span{font-size:13px;color:var(--soft)}
+.set.done{border-color:var(--good)}.set.prog{border-color:var(--yel)}
+.tag{font-size:13px;background:var(--teal);color:var(--card);padding:2px 8px;border-radius:20px;font-family:"Atkinson Hyperlegible",sans-serif}
+@media(max-width:420px){.sets{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top"><h1>ALAT drill sets</h1><p>Six topics, two drill sets each. Instant feedback, then a re-quiz on anything you missed.</p></header>
+<nav class="links"><a href="../">Diagnostic test</a><a href="../exam/">Practice exam</a></nav>
+
+<section id="home">
+  <div class="card hide" id="resumeCard"><div class="ch"><span>Drill in progress</span></div>
+    <div class="cb"><p style="margin:0 0 12px" id="resumeTxt"></p><button class="btn pri" id="resumeBtn">Resume</button></div></div>
+  <div class="card"><div class="cb">
+    <p style="margin:0"><b>How it works:</b> answer each question and see right away whether you got it, with the reason. After the first pass, every question you missed comes back in a new order to check that it stuck. Anything missed again keeps coming back until you get it.</p>
+    <p class="note" style="margin:10px 0 0">Topics are listed from your lowest to highest score on your Dec 13 practice exam. Start at the top. Progress saves automatically on this device.</p>
+  </div></div>
+  <div id="rack"></div>
+</section>
+
+<style>
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:8px}
+.rail{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}.rail i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.q{font-size:clamp(19px,2.6vw,22px);font-weight:700;margin:0 0 16px;line-height:1.35}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.opt:hover:not(:disabled){border-color:var(--teal)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.fb{border-radius:12px;padding:14px 16px;margin-top:6px;border:2px solid}
+.fb.ok{border-color:var(--good)}.fb.no{border-color:var(--bad)}
+.fb h3{margin:0 0 4px;font-size:18px}.fb p{margin:4px 0}
+.row2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.round{display:inline-block;font-size:13px;font-weight:700;background:var(--card);color:var(--teal);border:1.5px solid var(--teal);border-radius:20px;padding:2px 10px}
+</style>
+<section id="drill" class="hide">
+  <div class="bar"><span id="dTopic"></span><button class="btn" id="quit" style="min-height:36px;padding:0 12px;font-size:14px">Save and exit</button></div>
+  <div class="rail"><i id="prog"></i></div>
+  <div class="card" id="qCard">
+    <div class="ch"><span id="dCount"></span><span class="round" id="dRound"></span></div>
+    <div class="cb">
+      <p class="q" id="qt"></p>
+      <div id="opts"></div>
+      <div id="fb"></div>
+    </div>
+  </div>
+  <div class="card hide" id="between"><div class="ch"><span id="bTitle"></span></div>
+    <div class="cb"><p style="margin:0" id="bTxt"></p><div class="row2"><span></span><button class="btn pri" id="bGo"></button></div></div></div>
+</section>
+
+<style>
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(56px,12vw,84px);font-weight:700;line-height:1;color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stats div{background:var(--bg);border-radius:10px;padding:10px 12px}.stats b{display:block;font-size:22px}.stats span{font-size:13px;color:var(--soft)}
+.item{border-top:1px solid var(--line);padding:12px 0}.item p{margin:3px 0}
+.good{color:var(--good);font-weight:700}
+h2{font-size:26px;margin:22px 0 6px}
+@media(max-width:340px){.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="sum" class="hide">
+  <div class="card"><div class="ch"><span id="sTitle"></span><span>Done</span></div>
+    <div class="cb">
+      <div class="big" id="sFirst"></div><p class="note" style="margin:2px 0 0">correct on the first pass</p>
+      <div class="stats" id="stats"></div>
+      <p style="margin:0" id="sMsg"></p>
+      <div class="row2"><button class="btn" id="sHome">All drill sets</button><button class="btn pri" id="sCopy">Copy results to send</button></div>
+      <p class="note" id="cMsg"></p>
+    </div></div>
+  <div id="sList"></div>
+</section>
+
+</div>
+<script>
+{
+const TOPICS=[
+{id:"tec",name:"Handling, identification and techniques",sets:[[
+["How do you usually restrain a rat for a procedure?",["Grasp it gently but firmly around the shoulders and chest","Hold it only by the tip of the tail","Pick it up by the scruff like a rabbit's ears","Squeeze it around the abdomen"],"Rats are held around the shoulders and thorax, with the hind end supported. The tail alone is only for brief lifts, and only near the base."],
+["What is a common way to restrain a rabbit for a quick exam or injection?",["Wrap it snugly in a towel, sometimes called a \"bunny burrito\"","Hold it upside down by the hind legs","Lift it by the ears","Let it hop freely on the table"],"A towel wrap keeps the rabbit calm and stops it from kicking and injuring its spine. Restraint boxes are also used."],
+["Which vein on the hind leg is commonly used to collect small blood samples from mice and rats?",["Saphenous vein","Marginal ear vein","Jugular vein only","Lateral tail vein"],"The saphenous vein runs along the outside of the hind leg. It allows repeated small samples without anesthesia."],
+["The submandibular (facial) vein is used to collect blood from:",["The cheek area of a mouse","A rabbit's ear","A rat's tail","A guinea pig's foot"],"A quick puncture at the back of the jaw (cheek) gives a blood sample in mice."],
+["Retro-orbital blood collection (from behind the eye) should be done:",["Only under anesthesia, by trained staff, if the protocol approves it","On awake animals whenever needed","By anyone, since it is quick","Daily on every mouse"],"It is painful and risky, so it requires anesthesia and IACUC approval."],
+["About how much of a rodent's body weight is blood?",["About 7% (6 to 8%)","About 1%","About 25%","About 50%"],"Circulating blood volume is about 70 mL per kg. Only a small fraction of that can be taken safely at one time."],
+["A 25 g mouse has a blood volume of about 7% of its body weight. About how much blood is that?",["1.75 mL","0.175 mL","17.5 mL","175 mL"],"7% of 25 g = 1.75 g, which is about 1.75 mL. That is why mouse blood samples are so small."],
+["Needle gauge: which needle is the smallest in diameter?",["27 gauge","18 gauge","21 gauge","23 gauge"],"The higher the gauge number, the thinner the needle. Remember: big number, small needle."],
+["Why pull back slightly on the plunger before giving an IP injection?",["To check that the needle is not in a blood vessel, the bladder or the intestine","To warm the drug","To measure the dose","It is not done for any reason"],"If blood, urine or gut contents appear in the hub, the needle is in the wrong place. Withdraw and use a new needle and syringe."],
+["What is an ear punch (ear notch) used for?",["Permanent identification using a pattern or numbered code","Drawing blood","Giving injections","Checking body temperature"],"Holes or notches in set positions on the ears stand for numbers."],
+["1 mL is the same as:",["1 cc (cubic centimeter)","10 cc","1 liter","1 gram of any drug"],"mL and cc are used interchangeably on syringes."],
+["A rabbit weighs 2 kg. About how much is that in pounds?",["4.4 lb","2.2 lb","1 lb","20 lb"],"1 kg = 2.2 lb, so 2 kg × 2.2 = 4.4 lb."]
+],[
+["A rat needs a 3 mg dose. The drug concentration is 1 mg/mL. How much do you draw up?",["3 mL","0.3 mL","1 mL","30 mL"],"Dose ÷ concentration = volume. 3 mg ÷ 1 mg/mL = 3 mL."],
+["On a treatment order, q.i.d. means:",["Four times a day","Once a day","Every other day","Every hour"],"q.d./s.i.d. = once, b.i.d. = twice, t.i.d. = three times, q.i.d. = four times a day."],
+["On a treatment order, p.o. means:",["By mouth","Under the skin","Into a vein","After surgery"],"p.o. is Latin per os, by mouth. Gavage is one p.o. method."],
+["An intradermal (ID) injection is given:",["Into the layers of the skin","Into the abdominal cavity","Into a muscle","Into a vein"],"Intradermal goes into the skin itself, not beneath it like subcutaneous."],
+["A topical medication is:",["Applied to the skin surface","Given by mouth","Injected into a muscle","Mixed into bedding"],"Topical means on the surface, such as an ointment."],
+["How is the depth of anesthesia commonly checked in rodents?",["The pedal withdrawal reflex (toe pinch)","Counting cage-card entries","Weighing the animal","Checking coat color"],"If the animal pulls its foot back when a toe is pinched, it is not deep enough for surgery."],
+["Why is lubricant put on an animal's eyes during anesthesia?",["Anesthetized animals stop blinking, so the cornea can dry out","To dilate the pupils","To keep the animal asleep","To prevent sneezing"],"Ophthalmic ointment protects the eyes until the animal can blink again."],
+["Isoflurane is:",["An inhalant (gas) anesthetic that needs waste-gas scavenging","An antibiotic","A disinfectant","An injectable vitamin"],"Waste anesthetic gas is a hazard to staff, so it must be captured and vented."],
+["A gavage needle has a ball on its tip to:",["Help prevent injury to the esophagus","Hold more liquid","Make it look different from other needles","Warm the dose"],"The rounded tip slides down the esophagus without puncturing it."],
+["A tube-shaped plastic restrainer is commonly used for mice and rats when:",["Giving tail vein injections or collecting tail blood","Weighing them","Changing their cages","Moving them between rooms"],"The restrainer holds the body still while leaving the tail accessible."],
+["Before handling animals in a cage, why should you read the cage card?",["It may show special instructions, hazards or treatments for those animals","Cage cards are only for investigators","It tells you the room temperature","It is not necessary"],"Cards may flag biohazards, aggressive animals, special diets or treatments."],
+["Toe clipping for identifying young mice is:",["Used only when other methods are not practical, and only if the IACUC approves it","The preferred method for all ages","Done on adult rabbits","Not a form of identification"],"Toe clipping is restricted because it is more invasive than ear tags, ear punches or tattoos."]
+]]},
+{id:"bio",name:"Species biology",sets:[[
+["At about what age are rat pups usually weaned?",["About 21 days","About 7 days","About 60 days","About 6 months"],"Like mice, rats are usually weaned at about 3 weeks."],
+["What is the typical adult body weight of a laboratory mouse?",["About 20 to 40 g","About 2 to 4 g","About 250 to 500 g","About 2 to 4 kg"],"Mice weigh grams in the 20s and 30s. Rats are roughly ten times heavier."],
+["What is the typical adult body weight of a laboratory rat?",["About 250 to 500 g","About 20 to 40 g","About 2 to 5 kg","About 50 to 100 g"],"Adult males are larger, often 400 to 500 g or more."],
+["About how many pups are in a typical mouse litter?",["About 6 to 12","1 or 2","About 20 to 30","Always exactly 4"],"Litter size varies by strain, but 6 to 12 is typical."],
+["Before giving birth, a pregnant rabbit (doe) often:",["Pulls fur from her body to line a nest","Stops eating permanently","Becomes very active at midday","Builds a nest from feed pellets"],"Fur pulling and nest building are normal signs that kindling is near."],
+["Giving birth in rabbits is called:",["Kindling","Whelping","Farrowing","Calving"],"Kindling is the rabbit term. Whelping is dogs, farrowing is pigs."],
+["In guinea pigs and rabbits, which teeth grow continuously?",["All of them, incisors and cheek teeth","Only the incisors","Only the canines","None of them"],"Unlike mice and rats, whose incisors alone grow continuously, rabbits and guinea pigs have open-rooted cheek teeth too. Hay helps wear them down."],
+["Adult Syrian (golden) hamsters are usually housed:",["Alone, because adults often fight","In large groups","Only with rats","Always in pairs"],"Syrian hamsters are solitary as adults and can seriously injure each other."],
+["Some gerbils have seizures that can be triggered by:",["Handling, stress or a new environment","Too much water","Bright red light","Eating hay"],"Spontaneous seizures are a known gerbil trait. They are usually brief and the gerbil recovers."],
+["The Whitten effect in mice is:",["Female estrous cycles becoming synchronized when exposed to male scent","Males fighting over food","Pups being weaned early","Hair loss from barbering"],"Male pheromones in urine bring grouped females into estrus together, about 3 days after exposure."],
+["The Bruce effect in mice is:",["A newly pregnant female losing her pregnancy after exposure to a strange male's scent","A female building a larger nest","A male gaining weight","Pups opening their eyes early"],"This is why breeding females should not be exposed to unfamiliar males early in pregnancy."],
+["A dewlap is:",["A fold of skin under the chin, especially in female rabbits","A type of rodent tooth","A gland behind the eye","A rabbit's tail"],"Does use fur from the dewlap to line their nests."]
+],[
+["How do rabbits release excess body heat?",["Through blood flow in their large ears","By panting heavily like dogs","By sweating all over","Through their tails"],"Rabbits have few sweat glands and are prone to heat stress. Their ears act as radiators."],
+["How can you tell male from female mice?",["The distance between the anus and genitals is longer in males","Males are always white","Females have longer tails","Males have more whiskers"],"Anogenital distance is the standard way to sex rodents, including pups."],
+["The red pigment (porphyrin) in rat tears comes from:",["The Harderian gland behind the eye","The salivary glands","The liver","The ear canal"],"The Harderian gland makes porphyrin. More staining around the eyes and nose is a stress or illness sign."],
+["Why should female guinea pigs be bred for the first time before about 6 months of age?",["Their pelvic bones may fuse later, causing difficult births","They lose their teeth after 6 months","They cannot see after 6 months","It is required by the Animal Welfare Act"],"If the pubic symphysis fuses before the first litter, the pups may not be able to pass (dystocia)."],
+["When kept in the cold, hamsters may:",["Enter a hibernation-like state","Grow wool","Turn white","Lay eggs"],"Hamsters can go into torpor or hibernation if it is cold. Keep rooms within the recommended range."],
+["What is one function of a mouse's tail?",["Helping regulate body temperature","Storing fat for winter","Producing milk","Holding food"],"Blood flow through the tail helps mice release heat."],
+["Which species has a very large cecum used to ferment plant fiber?",["Rabbit","Mouse","Cat","Dog"],"The rabbit cecum is where cecotropes are made. Guinea pigs also have a large cecum."],
+["An albino animal:",["Lacks pigment and has pink or red eyes","Is always sick","Has extra pigment","Cannot breed"],"Albino animals such as BALB/c mice and Sprague-Dawley rats lack melanin and are sensitive to bright light."],
+["An inbred strain such as C57BL/6 mice is:",["Produced by at least 20 generations of brother-sister mating, so the animals are nearly identical genetically","A mix of many unrelated strains","Any mouse bought from a vendor","A wild-caught mouse"],"Inbred animals reduce genetic variation in research results."],
+["Sprague-Dawley rats are an example of:",["An outbred stock, which keeps genetic diversity","An inbred strain","A transgenic mouse","A wild species"],"Outbred stocks are bred to stay genetically varied."],
+["A mouse's heart rate is about:",["Several hundred beats per minute","About 60 beats per minute","About 20 beats per minute","The same as a human's"],"Small animals have very fast heart and breathing rates. Mice are often 500 to 700 bpm."],
+["Rats and mice are which type of animal by diet?",["Omnivores","Strict carnivores","Strict herbivores that eat only hay","Insectivores only"],"Lab rodent diets are balanced pellets, but by nature rats and mice eat both plants and animal foods."]
+]]},
+{id:"hus",name:"Husbandry and environment",sets:[[
+["A breeding cage has adults plus two litters and is overcrowded. You should:",["Follow facility policy and report it so animals can be weaned or separated","Ignore it until the next cage change","Remove pups and discard them","Add more feed and leave it"],"Overcrowding is a welfare and compliance issue. Report it per SOP."],
+["Why do barrier facilities use irradiated or autoclaved feed?",["To kill pathogens that could enter with the feed","To make it taste better","To add vitamins","To make it softer"],"Feed is a route for germs. Treated diets protect immunodeficient and specific pathogen-free colonies."],
+["Natural-ingredient rodent diets are generally used within about how long after they are milled?",["About 6 months","About 2 years","About 1 week","There is no limit"],"Nutrients degrade over time. Check the milling date on the bag."],
+["Vitamin C in guinea pig feed breaks down over time. Guinea pig diets are usually used within about:",["90 days of milling","2 years of milling","1 year of milling","1 day of milling"],"Old guinea pig feed can cause scurvy even if they are eating."],
+["In a standard mouse cage, the feed is usually held in:",["A hopper built into the wire lid","A bowl on the cage floor","The water bottle","The bedding"],"The wire lid keeps feed off the bedding and clean."],
+["Why is drinking water sometimes acidified or chlorinated?",["To reduce bacterial growth, such as Pseudomonas","To add flavor","To add vitamins","To make the bottles last longer"],"Treated water lowers the risk of infection, especially for immunodeficient animals."],
+["How can you check that a water bottle sipper tube is working?",["Tap it or check that a drop forms, and that it is not clogged or leaking","Look at the bottle label","Shake the cage","Check the cage card"],"A blocked sipper means no water. A leaking one floods the cage."],
+["In animal housing terms, the cage itself is the:",["Primary enclosure","Secondary enclosure","Macroenvironment","Barrier"],"The primary enclosure is the cage. The room around it is the secondary enclosure."],
+["What type of rodent cage floor does the Guide prefer?",["Solid floor with bedding","Wire mesh floor only","Bare floor with no bedding","Glass floor"],"Solid-bottom cages with bedding are more comfortable and allow natural behavior."],
+["Contact bedding is bedding that:",["Is inside the cage with the animals","Sits in a tray under a wire floor","Is only used in rabbit cages","Is stored in the hallway"],"Non-contact bedding sits under a wire floor in a separate pan."],
+["The temperature at which mice are most comfortable (thermoneutral zone) is about 30°C (86°F). What does this mean for room-housed mice?",["Rooms are cooler than they prefer, so nesting material matters","They should be housed outdoors","Rooms should be kept at 15°C","It has no effect"],"Typical rooms are 20 to 26°C. Nests let mice create their own warm zone."],
+["How often must laboratory animals be observed, according to the Guide?",["At least daily","Once a week","Only during cage changes","Once a month"],"Daily checks, including weekends and holidays, catch sickness, injury and equipment problems early."]
+],[
+["Why do rabbits need a high-fiber diet such as hay?",["To keep the gut moving and prevent digestive problems and hairballs","To make them gain weight quickly","Rabbits do not need fiber","To keep their fur white"],"Fiber supports normal gut motility and wears down continuously growing teeth."],
+["What may happen when guinea pigs are suddenly startled?",["They may stampede and trample young","They play dead for hours","They climb the cage walls","They become aggressive and bite"],"Guinea pigs are skittish. Move slowly and calmly around them."],
+["Why are gerbils often given deep bedding?",["So they can dig and burrow, a natural behavior","To keep them cold","To hide their feed","Gerbils do not use bedding"],"Gerbils are burrowers. Deep bedding is enrichment."],
+["Why is red light sometimes used to observe rodents during the dark period?",["Rodents see red light poorly, so it disturbs their dark cycle less","Red light kills germs","It is brighter than white light","It is required by OSHA"],"Normal white light during the dark phase can disrupt their biology."],
+["What is usually recorded during daily room checks?",["Room temperature and humidity, and that animals have feed and water","Only the investigator's name","The number of pens in the room","Nothing; checks are verbal"],"Daily logs document that the environment and animal needs were checked."],
+["An animal census is:",["A count of the animals or cages, used for records and billing","A type of cage card","A health exam","A breeding plan"],"Accurate censuses support billing, space planning and records."],
+["When moving animals through hallways or elevators, cages should be:",["Covered or in a transport container","Left open for air","Carried upside down","Stacked without lids"],"Covering cages reduces stress and contamination, and keeps animals out of public view."],
+["A trio breeding cage contains:",["One male and two females","Three males","Three females","One female and two males"],"Trios are a common breeding setup. A pair is one male and one female."],
+["At weaning, pups are:",["Separated from the parents and usually grouped by sex","Left with the parents permanently","Housed with another species","Given only water"],"Weaning on time prevents overcrowding and unwanted pregnancies."],
+["In mice, a vaginal plug found in the morning means:",["Mating occurred, which helps date the pregnancy","The female is sick","The female should be euthanized","The bedding needs changing"],"Plug checks are used to set up timed pregnancies."],
+["Why should cages be changed when they are wet or dirty, even before the scheduled day?",["Wet, dirty bedding causes chilling, ammonia buildup and disease","It is not necessary","To use more bedding","Investigators prefer it"],"Ammonia from urine irritates airways. Animals must be kept clean and dry."],
+["What is the purpose of a nest box or shelter in a rodent cage?",["It gives animals a place to hide, which reduces stress","It replaces bedding","It holds feed","It is only decoration"],"Shelters are a common form of enrichment."]
+]]},
+{id:"hea",name:"Health and welfare",sets:[[
+["Chattering or snuffling breathing sounds in rats are often caused by:",["Mycoplasma pulmonis, a respiratory infection","Vitamin C deficiency","Pinworms","Normal grooming"],"Respiratory disease in rats is common. Report noisy or labored breathing."],
+["Mouse hepatitis virus (MHV) is:",["A common viral pathogen that rodent health programs monitor for","A vitamin deficiency","A parasite of rabbits","A disinfectant"],"Sentinel testing usually screens for MHV and other common pathogens."],
+["Tyzzer's disease is caused by:",["Clostridium piliforme bacteria","A vitamin deficiency","Mites","Low humidity"],"It causes diarrhea and liver disease in many lab species."],
+["A common cause of diarrhea in rabbits is:",["A low-fiber diet or stress","Too much hay","Bright light","High humidity only"],"Rabbit gut health depends on fiber. Diarrhea in rabbits can quickly become serious."],
+["A rabbit holds its head tilted to one side. Possible causes include:",["An ear infection or the parasite Encephalitozoon cuniculi","Normal resting","Overeating","Low humidity"],"Head tilt needs veterinary attention."],
+["Which mouse strain is especially prone to ulcerative dermatitis (itchy skin sores)?",["C57BL/6","Nude mice only","Sprague-Dawley","Syrian hamster"],"C57BL/6 mice commonly develop ulcerative dermatitis on the back and neck."],
+["Fight wounds in group-housed male mice are usually found on the:",["Tail, rump and genitals","Ears only","Nose only","Front feet only"],"Report fight wounds. Males may need to be separated."],
+["A young mouse with a dome-shaped head most likely has:",["Hydrocephalus","Scurvy","Ringtail","Malocclusion"],"Hydrocephalus is fluid buildup in the brain. Report it."],
+["Pink or red tissue protruding from a mouse's anus is:",["A rectal prolapse that should be reported","Normal after feeding","A sign of pregnancy","A vaginal plug"],"Rectal prolapse often goes with intestinal disease."],
+["Signs that a small rodent is too cold (hypothermic) include:",["Cold to the touch, inactive and huddled","Running in circles","Eating more than usual","Panting"],"Wet cages and drafts quickly chill small animals."],
+["Animals cannot tell us how they feel. What we observe, such as hunching or weight loss, are called:",["Clinical signs","Symptoms reported by the patient","Side effects","Census data"],"Symptoms are what a patient describes. In animals we record clinical signs."],
+["The mouse grimace scale assesses pain by looking at:",["Facial expression, such as eye squeezing and ear position","Cage cleanliness","Body weight only","Water bottle levels"],"Grimace scales exist for mice, rats and rabbits."]
+],[
+["What is the difference between an analgesic and an anesthetic?",["An analgesic relieves pain; an anesthetic causes loss of sensation and often of consciousness","They are the same","Analgesics cause sleep; anesthetics relieve itching","Anesthetics are vitamins"],"Pain relief after surgery comes from analgesics."],
+["After surgery, recovering rodents need:",["Warmth (thermal support) and close monitoring until they move normally","Cold rooms to keep them still","No observation","To be returned to group cages right away regardless of condition"],"Anesthesia lowers body temperature, and small animals lose heat fast."],
+["Repetitive behaviors such as bar biting, circling or back-flipping are called:",["Stereotypies, a possible sign of poor welfare","Normal grooming","Estrus","Hibernation"],"Enrichment and social housing can reduce stereotypies."],
+["In the USDA pain categories, Category C means:",["No more than momentary pain or distress, with no pain-relief drugs needed","Pain that is not relieved","Pain relieved with drugs","Animals bred but not used"],"Example: a simple injection."],
+["In the USDA pain categories, Category D means:",["Pain or distress that is relieved with anesthetics or analgesics","Momentary pain only","Pain or distress that is not relieved","Animals held but not used"],"Example: surgery under anesthesia with pain relief afterward."],
+["In the USDA pain categories, Category E means:",["Pain or distress that is not relieved with drugs, which must be scientifically justified","No pain at all","Pain relieved with analgesics","Breeding animals only"],"Category E needs special justification and IACUC review."],
+["After euthanasia, death should be confirmed by:",["A secondary method or a careful check for heartbeat and breathing","Leaving the cage alone","Assuming death after one minute","Looking at the cage card"],"Many facilities require a secondary method, such as cervical dislocation after CO2."],
+["For CO2 euthanasia, current AVMA guidance is to:",["Fill the chamber gradually, at about 30 to 70% of its volume per minute","Pre-fill the chamber with 100% CO2","Use dry ice in the cage","Use any flow rate"],"A gradual fill reduces distress."],
+["A necropsy is:",["An examination of an animal after death","A type of cage","A blood test","An anesthetic"],"Necropsy findings help identify disease in a colony."],
+["Mortality refers to:",["Death","Illness","Birth","Weight gain"],"Morbidity means illness. Mortality means death."],
+["A mouse is losing weight but its body weight alone is hard to judge because of a tumor. What also helps assess its condition?",["Body condition scoring","Cage card color","Room humidity","Its age"],"Tumors and fluid can mask weight loss. Body condition scoring feels fat and muscle over the bones."],
+["Ulcerated or bleeding tumors, inability to reach food or water, and severe weight loss are examples of:",["Common humane endpoint criteria","Normal aging","Breeding signs","Good welfare"],"Report these promptly so the veterinarian and investigator can act under the protocol."]
+]]},
+{id:"san",name:"Sanitation and facility operations",sets:[[
+["Quaternary ammonium compounds (\"quats\") are common disinfectants. A limitation is that they:",["Do not kill bacterial spores","Kill everything, including prions","Cannot be used on floors","Are flammable"],"Quats are good general disinfectants but are not sporicidal."],
+["Which is a sporicidal disinfectant?",["Chlorine dioxide","Quaternary ammonium","Plain soap","70% alcohol"],"Chlorine dioxide, hydrogen peroxide vapor and bleach at proper strength can kill spores."],
+["Why is 70% alcohol used rather than 100%?",["The water helps it penetrate and kill germs, and it evaporates more slowly","100% alcohol is illegal","70% is stronger","Alcohol does not kill germs"],"Pure alcohol evaporates too fast and works less well."],
+["What does a detergent mainly do?",["Removes dirt and organic material","Sterilizes surfaces","Kills spores","Seals surfaces"],"Cleaning with detergent comes first; disinfection comes after."],
+["Why do cage washers sometimes use an acid rinse?",["To remove mineral and urine scale","To sterilize cages","To dye cages","To cool cages"],"Urine scale builds up on caging and can hide germs."],
+["A tunnel washer:",["Carries items through wash and rinse stages on a conveyor belt","Washes only racks","Is a type of autoclave","Is used to wash animals"],"Tunnel washers handle large volumes of cages, bottles and lids."],
+["A rack washer is mainly used for:",["Large items such as cage racks and carts","Single water bottles","Animal bedding","Hand washing"],"You roll large items into the chamber for washing."],
+["A HEPA filter removes:",["At least 99.97% of particles 0.3 micrometers in size","Only large dust","Gases","Odors only"],"HEPA filters are used in change stations, biosafety cabinets and room supply air."],
+["A chemical indicator strip placed in the center of an autoclave pack shows:",["Whether sterilizing conditions reached the inside of the pack","That the outside of the pack is clean","The weight of the pack","The date of the next cycle"],"Tape on the outside only shows heat exposure. An internal indicator shows steam got through."],
+["Ethylene oxide gas is used to sterilize:",["Heat-sensitive items, followed by an aeration period","Feed","Cage washers","Drinking water"],"Ethylene oxide is toxic, so sterilized items must be aired out before use."],
+["Feed and bedding are sometimes sterilized by:",["Gamma irradiation","Freezing","Microwaving","Rinsing"],"Irradiation kills microbes without heating the product."],
+["When cleaning a room, you should work:",["From top to bottom, and from cleaner areas to dirtier areas","From bottom to top","From the dirtiest area to the cleanest","In any order"],"This keeps dirt and contaminants from spreading to areas already cleaned."]
+],[
+["Why might hearing protection be needed in the cage-wash area?",["Cage washers and equipment are loud","It is required for all animal rooms","It keeps chemicals out of ears","It protects against allergens"],"Long exposure to loud machinery can damage hearing."],
+["Lockout/tagout means:",["Shutting off and locking equipment's power before maintenance so it cannot start","Locking animal room doors at night","Tagging cages for cleaning","Locking feed bins"],"It prevents someone from turning on a machine while another person is working on it."],
+["When handling concentrated detergents or acids for cage washers, you should wear:",["Eye protection, gloves and other PPE listed on the SDS","No PPE, since they are diluted later","Only a hairnet","Only shoe covers"],"Concentrated chemicals can burn skin and eyes. Check the SDS."],
+["Why are mops and buckets often color-coded or kept for one area?",["To avoid carrying contamination between areas","To make them easier to buy","For decoration","Because the Guide requires blue mops"],"Dedicated tools for clean and dirty areas prevent cross-contamination."],
+["You find droppings and gnaw marks in a feed storage room. You should:",["Report it so pest control can respond","Clean it up and ignore it","Move the feed into animal rooms","Set out your own poison"],"Wild rodents can carry disease. Pest control must be handled per facility policy."],
+["A tissue held at the gap under a door is pulled into the room. The room is at:",["Negative pressure","Positive pressure","Equal pressure","No pressure"],"Air flows from higher to lower pressure. Air moving into the room means the room is negative."],
+["When should a sharps container be closed and replaced?",["When it reaches its fill line, usually about three-quarters full","Only when overflowing","Once a year","Never; empty it and reuse it"],"Overfilled containers cause needlesticks."],
+["Biohazard waste is usually placed in:",["Red or orange bags or containers marked with the biohazard symbol","Regular trash bags","Recycling bins","Feed bags"],"Biohazard waste follows special handling and disposal rules."],
+["Animal carcasses are usually:",["Bagged, labeled and stored in a designated freezer or cooler until disposal","Put in regular trash","Left in the cage","Buried on site"],"They are typically incinerated through approved disposal."],
+["Mechanical cage washing sanitizes through:",["A combination of heat, detergent, water pressure and time","Heat alone","Detergent alone","Air drying alone"],"All of these factors together remove dirt and kill microbes."],
+["Clean, sanitized caging should be stored:",["On the clean side, covered and off the floor, away from dirty items","Next to dirty caging","In animal rooms on the floor","Outside the building"],"Storage must keep clean items from being recontaminated."],
+["Why should the doors of a cage washer never be opened during a cycle?",["Hot water, steam and chemicals can cause burns","It wastes detergent","It makes the cycle faster","It is allowed if you are quick"],"Wait for the cycle to finish and the machine to say it is safe."]
+]]},
+{id:"reg",name:"Regulations, ethics and safety",sets:[[
+["Which of these species IS covered by the Animal Welfare Act?",["Hamster","Laboratory mouse bred for research","Laboratory rat bred for research","Zebrafish"],"The AWA covers warm-blooded animals such as hamsters, guinea pigs, rabbits, dogs, cats and primates, but excludes purpose-bred rats, mice and birds. Fish are not covered."],
+["Research facilities registered with the USDA must submit an annual report that includes:",["Numbers of covered animals used, by pain category","Every mouse's weight","Feed brands used","Staff vacation days"],"The report counts AWA-covered species in Categories B through E."],
+["PHS Policy applies to:",["All live vertebrate animals in PHS-funded activities, including mice, rats and fish","Only dogs and cats","Only animals covered by the AWA","Only farm animals"],"This is why mice and rats are still regulated even though the AWA excludes them."],
+["An institution receiving PHS funding must have:",["An Animal Welfare Assurance on file with OLAW","An AAALAC certificate","A zoo license","A farm permit"],"The Assurance describes how the institution follows PHS Policy."],
+["Who has direct authority over the medical care of animals in a facility?",["The attending veterinarian","The cage-wash supervisor","The feed vendor","Any investigator"],"The attending veterinarian's authority is required by federal rules."],
+["The Institutional Official (IO) is:",["The person with authority to sign the Assurance and responsible for the animal program","The newest technician","The IACUC's nonaffiliated member","The USDA inspector"],"The IO makes sure the program has the resources to comply."],
+["Can the IACUC suspend an animal activity?",["Yes, if it is not following the approved protocol or regulations","No, only investigators can stop work","Only the USDA can","Only on weekends"],"Suspensions must be reported to OLAW and/or USDA."],
+["An investigator wants to add a new surgical procedure to an approved study. What is needed first?",["An IACUC-approved amendment to the protocol","Nothing, as long as animals are healthy","A new cage card only","Permission from the technician"],"Significant changes require IACUC approval before they begin."],
+["Good Laboratory Practice (GLP) regulations, enforced by the FDA, apply to:",["Nonclinical safety studies supporting products such as drugs","All pet stores","Zoos","Farm animals raised for food"],"GLP requires careful documentation and quality assurance."],
+["Under the Guide and PHS Policy, people working with animals must be:",["Trained and qualified for their tasks","Veterinarians","AALAS members","Certified ALATs before their first day"],"Training records are part of a compliant program."],
+["The federal agency responsible for workplace safety is:",["OSHA","USDA","FDA","OLAW"],"OSHA requires employers to provide a safe workplace, including PPE."],
+["Why do animal facilities have an occupational health program?",["To assess and protect workers' health, for example allergies, vaccinations and injury follow-up","To check animal health","To schedule cage changes","To train IACUC members"],"Programs often include health questionnaires, respirator fit testing and tetanus shots."]
+],[
+["Symptoms of laboratory animal allergy include:",["Sneezing, runny nose, itchy eyes and hives, which can progress to asthma","Hair loss","Weight gain","Better vision"],"Report symptoms early. PPE and ventilated equipment reduce exposure."],
+["If an animal bites you, you should first:",["Wash the wound immediately with soap and water, then report it","Ignore it if it is small","Cover it and finish your shift","Bite the animal back"],"All bites and scratches must be reported to occupational health."],
+["Rat bite fever is caused by:",["Streptobacillus moniliformis bacteria","A virus from rabbits","Vitamin deficiency","Ringworm"],"It is a zoonosis spread by rat bites or scratches."],
+["Lymphocytic choriomeningitis virus (LCMV) can spread to people from:",["Mice and hamsters","Fish","Birds only","Insects only"],"LCMV is a zoonotic virus. It is a particular risk for pregnant women."],
+["Q fever, a zoonosis associated with sheep and goats, is caused by:",["Coxiella burnetii","Pasteurella multocida","Pinworms","Mites"],"Pregnant sheep and their birth products pose the highest risk."],
+["Ringworm is:",["A fungal skin infection that can spread from animals to people","A worm that lives in the intestine","A type of mite","Normal hair loss"],"Despite the name, ringworm is a dermatophyte fungus."],
+["In Animal Biosafety Levels (ABSL-1 to ABSL-4), a higher number means:",["Work with more hazardous agents, needing stricter containment","Less risk","More animals per cage","A cleaner barrier"],"ABSL-4 is for the most dangerous agents."],
+["Formaldehyde, used as a tissue fixative, is:",["A known carcinogen that requires PPE and ventilation","Completely harmless","A type of feed","A vitamin"],"Use it in a fume hood and follow the SDS."],
+["Repetitive tasks such as cage changing can cause:",["Repetitive motion injuries, which ergonomics aims to prevent","Allergies only","Zoonoses","Hearing loss"],"Rotating tasks, good posture and proper equipment height help."],
+["In the fire response acronym RACE, the letters stand for:",["Rescue, Alarm, Contain, Extinguish or Evacuate","Run, Alert, Call, Exit","Rescue, Arrive, Close, Escape","Report, Act, Carry, Exit"],"Follow your facility's specific fire plan."],
+["In the fire extinguisher acronym PASS, the letters stand for:",["Pull, Aim, Squeeze, Sweep","Push, Alarm, Spray, Stop","Point, Activate, Shoot, Sweep","Pull, Alert, Spray, Shut"],"Aim at the base of the fire."],
+["Why should you avoid posting photos or details about your animal facility on social media?",["For security reasons and to protect research, animals and staff","It is always allowed","Photos damage cameras","It only matters for zoos"],"Facilities restrict photos and information because of security concerns, including activism."]
+]]}
+];
+
+const KEY="alat-drills-v1",L="ABCD",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={hist:{},cur:null};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.hist)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const topic=id=>TOPICS.find(t=>t.id===id.split("-")[0]);
+const setQs=id=>{const[t,n]=id.split("-");return topic(id).sets[+n]};
+const setName=id=>topic(id).name+", Set "+(+id.split("-")[1]+1);
+const show=v=>["home","drill","sum"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+function home(){
+  show("home");const c=S.cur;$("resumeCard").classList.toggle("hide",!c);
+  if(c)$("resumeTxt").textContent=setName(c.id)+" · "+(c.round===1?"first pass":"re-quiz round "+(c.round-1))+", question "+(Math.min(c.pos+1,c.queue.length))+" of "+c.queue.length;
+  $("rack").innerHTML=TOPICS.map((t,ti)=>`<div class="card"><div class="ch"><span>${esc(t.name)}</span>${ti<2?'<span class="tag">Start here</span>':""}</div><div class="cb"><div class="sets">${t.sets.map((s,n)=>{const id=t.id+"-"+n,h=S.hist[id],ip=S.cur&&S.cur.id===id;
+    const line=ip?"In progress":h?`Last: ${h.first}/${h.total} first pass${h.missed?", kept "+h.kept+"/"+h.missed+" on re-quiz":""}`:"Not started";
+    return`<button class="set${ip?" prog":h?" done":""}" data-id="${id}"><b>Set ${n+1}</b><span>${s.length} questions</span><span>${esc(line)}</span>${h&&h.runs>1?`<span>Best first pass: ${h.best}/${h.total} · ${h.runs} runs</span>`:""}</button>`}).join("")}</div></div></div>`).join("");
+}
+$("rack").addEventListener("click",e=>{const b=e.target.closest(".set");if(!b)return;const id=b.dataset.id;
+  if(S.cur&&S.cur.id===id){drill();return}
+  if(S.cur&&!b.dataset.sure){b.dataset.sure=1;b.querySelector("span:last-child").textContent="Tap again: this replaces your unfinished drill";return}
+  start(id)});
+$("resumeBtn").addEventListener("click",()=>drill());
+function start(id){const n=setQs(id).length,order=shuf([...Array(n).keys()]);
+  S.cur={id,round:1,queue:order,pos:0,pick:-1,perm:order.map(()=>null),first:[],kept:null,again:[],tries:{},rounds:1};
+  newPerms();save();drill()}
+function newPerms(){const c=S.cur;c.perms={};c.queue.forEach(q=>c.perms[q]=shuf([0,1,2,3]))}
+function drill(){show("drill");$("between").classList.add("hide");$("qCard").classList.remove("hide");render()}
+function render(){const c=S.cur,qs=setQs(c.id),qi=c.queue[c.pos],q=qs[qi],p=c.perms[qi];
+  $("dTopic").textContent=setName(c.id);
+  $("dCount").textContent=(c.round===1?"Question ":"Re-quiz ")+(c.pos+1)+" of "+c.queue.length;
+  $("dRound").textContent=c.round===1?"First pass":"Round "+c.round;
+  $("prog").style.width=(c.pos+(c.pick>=0?1:0))/c.queue.length*100+"%";
+  $("qt").textContent=q[0];
+  const ans=c.pick>=0,ri=p.indexOf(0);
+  $("opts").innerHTML=p.map((k,j)=>`<button class="opt${ans&&j===ri?" right":""}${ans&&j===c.pick&&j!==ri?" wrong":""}" data-j="${j}"${ans?" disabled":""}><b>${L[j]}.</b><span>${esc(q[1][k])}</span></button>`).join("");
+  if(!ans){$("fb").innerHTML="";return}
+  const ok=c.pick===ri,last=c.pos===c.queue.length-1;
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3 class="${ok?"good":""}" style="${ok?"":"color:var(--bad)"}">${ok?"Correct":"Not quite"}</h3>${ok?"":`<p><b>Answer: ${esc(q[1][0])}</b></p>`}<p>${esc(q[2])}</p>${!ok&&c.round===1?'<p class="note">This one will come back after the first pass.</p>':""}${!ok&&c.round>1?'<p class="note">This one will come back again.</p>':""}</div><div class="row2"><span></span><button class="btn pri" id="nx">${last?"Continue":"Next question"}</button></div>`;
+  $("nx").addEventListener("click",next);$("nx").focus({preventScroll:true});
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");const c=S.cur;if(!b||c.pick>=0)return;
+  c.pick=+b.dataset.j;const qi=c.queue[c.pos],ok=c.perms[qi][c.pick]===0;
+  c.tries[qi]=(c.tries[qi]||0)+1;
+  if(!ok){if(c.round===1)c.first.push(qi);else c.again.push(qi)}
+  if(c.round===2&&ok)c.kept=(c.kept||0)+1;
+  save();render();$("fb").scrollIntoView({behavior:"smooth",block:"nearest"})});
+function next(){const c=S.cur;c.pick=-1;c.pos++;
+  if(c.pos<c.queue.length){save();render();window.scrollTo({top:0});return}
+  const miss=c.round===1?c.first:c.again;
+  if(!miss.length){finish();return}
+  c.round++;c.rounds=c.round;c.queue=shuf(miss);c.again=[];c.pos=0;if(c.round===2)c.kept=0;newPerms();save();
+  $("qCard").classList.add("hide");$("between").classList.remove("hide");
+  $("bTitle").textContent=c.round===2?"First pass complete":"Round "+(c.round-1)+" complete";
+  $("bTxt").textContent=c.round===2?`You got ${setQs(c.id).length-c.first.length} of ${setQs(c.id).length} on the first pass. Now the ${c.first.length} you missed come back in a new order. Let's see if they stuck.`:`${c.queue.length} still need work. Read each explanation carefully, then try them once more.`;
+  $("bGo").textContent=c.round===2?"Start the re-quiz":"Try them again";window.scrollTo({top:0})}
+$("bGo").addEventListener("click",drill);
+$("quit").addEventListener("click",()=>{save();home();window.scrollTo({top:0})});
+function finish(){const c=S.cur,qs=setQs(c.id),n=qs.length,first=n-c.first.length,missed=c.first.length,kept=missed?c.kept||0:0;
+  const h=S.hist[c.id]||{runs:0,best:0};
+  S.hist[c.id]={first,total:n,missed,kept,rounds:c.rounds,runs:h.runs+1,best:Math.max(h.best,first),when:Date.now()};
+  const shaky=c.first.filter(qi=>(c.tries[qi]||0)>2),learned=c.first.filter(qi=>(c.tries[qi]||0)===2);
+  const r={id:c.id,first,n,missed,kept,rounds:c.rounds,shaky,learned};S.last=r;S.cur=null;save();summary(r)}
+function summary(r){show("sum");window.scrollTo({top:0});const qs=setQs(r.id);
+  $("sTitle").textContent=setName(r.id);$("sFirst").textContent=r.first+"/"+r.n;
+  $("stats").innerHTML=`<div><b>${r.missed}</b><span>missed on first pass</span></div><div><b>${r.missed?r.kept+"/"+r.missed:"None"}</b><span>right on the first re-quiz</span></div><div><b>${r.rounds===1?"1":r.rounds}</b><span>${r.rounds===1?"round needed":"rounds to get every one"}</span></div>`;
+  $("sMsg").textContent=!r.missed?"Perfect first pass. Try the other set for this topic.":r.kept===r.missed?"Everything you missed stuck on the re-quiz. Come back to this set in a few days to make sure it lasts.":"Some answers took more than one try. Review the ones below, then redo this set in a day or two.";
+  const item=qi=>{const q=qs[qi];return`<div class="item"><p><b>${esc(q[0])}</b></p><p class="good">${esc(q[1][0])}</p><p>${esc(q[2])}</p></div>`};
+  $("sList").innerHTML=(r.shaky.length?`<h2>Still shaky: review these</h2><div class="card"><div class="cb">${r.shaky.map(item).join("")}</div></div>`:"")+(r.learned.length?`<h2>Learned this session</h2><div class="card"><div class="cb">${r.learned.map(item).join("")}</div></div>`:"");
+  const sh=qi=>qs[qi][0].length>70?qs[qi][0].slice(0,67)+"...":qs[qi][0];
+  r.text=`ALAT drill: ${setName(r.id)}\nFirst pass: ${r.first}/${r.n}\nRe-quiz: ${r.missed?r.kept+"/"+r.missed+" right on first re-quiz, all correct after "+r.rounds+" rounds":"nothing missed"}`+(r.shaky.length?"\nStill shaky:\n- "+r.shaky.map(sh).join("\n- "):"");S.last=r;save()}
+$("sHome").addEventListener("click",()=>{home();window.scrollTo({top:0})});
+$("sCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(S.last.text);$("cMsg").textContent="Copied. Paste it into a text or email."}catch(e){$("cMsg").textContent=S.last.text}});
+if(S.cur)drill();else home();
+}
+</script>
+</body>
+</html>
