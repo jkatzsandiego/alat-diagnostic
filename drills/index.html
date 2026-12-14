@@ -47,13 +47,13 @@ a{color:var(--teal);font-weight:700}
 @media(max-width:420px){.sets{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top"><h1>ALAT drill sets</h1><p>Six topics, two drill sets each. Instant feedback, then a re-quiz on anything you missed.</p></header>
-<nav class="links"><a href="../">Diagnostic test</a><a href="../exam/">Practice exam</a></nav>
+<nav class="links"><a href="../">Diagnostic test</a><a href="../exam/">Practice exam</a><a href="../memory/">Memory sets</a></nav>
 
 <section id="home">
   <div class="card hide" id="resumeCard"><div class="ch"><span>Drill in progress</span></div>
     <div class="cb"><p style="margin:0 0 12px" id="resumeTxt"></p><button class="btn pri" id="resumeBtn">Resume</button></div></div>
   <div class="card"><div class="cb">
-    <p style="margin:0"><b>How it works:</b> answer each question and see right away whether you got it, with the reason. After the first pass, every question you missed comes back in a new order to check that it stuck. Anything missed again keeps coming back until you get it.</p>
+    <p style="margin:0"><b>How it works:</b> answer each question and see right away whether you got it. A right answer earns a bonus fact for future tests. A wrong answer shows the correct one, why, and a way to remember it. After the first pass, every question you missed comes back in a new order to check that it stuck. Anything missed again keeps coming back until you get it.</p>
     <p class="note" style="margin:10px 0 0">Topics are listed from your lowest to highest score on your Dec 13 practice exam. Start at the top. Progress saves automatically on this device.</p>
   </div></div>
   <div id="rack"></div>
@@ -69,7 +69,7 @@ a{color:var(--teal);font-weight:700}
 .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
 .fb{border-radius:12px;padding:14px 16px;margin-top:6px;border:2px solid}
 .fb.ok{border-color:var(--good)}.fb.no{border-color:var(--bad)}
-.fb h3{margin:0 0 4px;font-size:18px}.fb p{margin:4px 0}
+.fb h3{margin:0 0 4px;font-size:18px}.fb p{margin:4px 0}.extra{margin-top:10px!important;padding-top:8px;border-top:1px dashed var(--line)}
 .row2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
 .round{display:inline-block;font-size:13px;font-weight:700;background:var(--card);color:var(--teal);border:1.5px solid var(--teal);border-radius:20px;padding:2px 10px}
 </style>
@@ -277,6 +277,288 @@ const TOPICS=[
 ]]}
 ];
 
+// FX[topic][set] = 12 x [bonus fact shown when correct, memory hook shown when wrong], in the same order as the original questions.
+// NEW[topic][set] = 8 x [prompt, [correct, wrong, wrong, wrong], why, bonus fact, memory hook]
+const FX={
+tec:[[
+["Rats that are handled gently and often are much easier to restrain and rarely bite.","Rats: hold the shoulders like a hug. Tails are for brief lifts only, near the base."],
+["A rabbit that struggles can break its own back, so always keep its hind legs controlled.","Burrito = no kicking room = no broken back."],
+["Shaving the spot and dabbing on a little petroleum jelly helps the blood bead up at the saphenous site.","Saphenous = the side of the shin: outside of the hind leg."],
+["This method uses a lancet, not a needle and syringe, and is done on awake, restrained mice.","Sub-mandibular = under the jaw. The mandible is the jawbone."],
+["Many facilities limit how many times, and which eye, can be used for retro-orbital collection.","Retro = behind, orbital = eye socket. Behind the eye needs anesthesia."],
+["A common guideline allows about 10% of total blood volume in one sample, with recovery time (often about 2 weeks) before the next.","Seven for blood: blood is about 7% of body weight."],
+["Using the 10% guideline, the most you would take from that 25 g mouse at one time is about 0.18 mL.","Body weight × 0.07 = blood volume."],
+["Injections in mice and rats commonly use 25 to 27 gauge needles.","Big number, small needle."],
+["IP injections in rodents go in the lower right quarter of the abdomen to avoid the cecum and bladder.","Pull back = peek before you push."],
+["Ear tags are another permanent method. Check them regularly, because they can tear out or irritate the ear.","Punch pattern = number."],
+["1 mL of water weighs about 1 gram.","cc = cubic centimeter, the space 1 mL fills."],
+["To go from pounds to kilograms, divide by 2.2.","Kilos are bigger, so the pound number is bigger: multiply kg by 2.2."]
+],[
+["Write dose math down, and have someone double-check it when you can.","Dose ÷ strength = how much to draw up."],
+["t.i.d. means three times a day.","q.i.d. = four (quattuor). b.i.d. = twice (bis). t.i.d. = three (ter)."],
+["Other route abbreviations: IV = intravenous, IP = intraperitoneal, SC or SQ = subcutaneous, IM = intramuscular.","p.o. = per os. Os is Latin for mouth, as in oral."],
+["A correct intradermal injection raises a small bump (bleb) in the skin.","Intra-dermal = inside the dermis, the skin."],
+["Animals may lick off topical medicine, so some need a collar or close watching.","Topical = on top."],
+["Other depth signs include breathing rate and loss of the blink reflex.","Toe moves? Surgeon waits."],
+["Anesthetized animals also lose body heat quickly, so they need a heat source.","Can't blink, must lube."],
+["Isoflurane is given with oxygen through a precision vaporizer, into an induction chamber and then a nose cone.","Gases flow out into the room, so gases need scavenging."],
+["Flexible plastic feeding tubes are also used and may cause less injury.","Ball tip = bumper."],
+["Warming the tail first makes the tail veins easier to see.","Tube holds the body. Tail sticks out for the needle."],
+["Report missing or unreadable cage cards. Animals that can't be identified can ruin a study.","Read before you reach."],
+["When toe clipping is approved, it is done on very young pups and removes only the tip of the toe.","Toe clip = last resort."]
+]],
+bio:[[
+["Rat pups' eyes open at about 2 weeks of age.","Mice and rats: three weeks to wean."],
+["A newborn mouse weighs only about 1 to 1.5 grams.","Mouse = tens of grams. Rat = hundreds of grams."],
+["Rats are the second most commonly used lab animal, after mice.","One rat weighs about as much as ten mice."],
+["Thanks to postpartum estrus, a mouse can have a new litter every 3 to 4 weeks.","Six to a dozen: half to a full egg carton."],
+["Rabbit babies (kits) are born hairless with their eyes closed.","Fur pulling = nest building = kits coming."],
+["Baby rabbits are kits. A female is a doe and a male is a buck.","Kindling sounds like kids, and rabbit kids are kits."],
+["Hay and chew items keep rabbit and guinea pig cheek teeth worn down.","Hay eaters: every tooth grows."],
+["Female Syrian hamsters are often larger and more aggressive than males.","Hamster = loner."],
+["Gerbils usually recover from these seizures within a minute or two without treatment.","Stressed gerbil = possible seizure."],
+["Female mice grouped without a male may stop cycling regularly. This is called the Lee-Boot effect.","Whitten: the male's scent winds up the females' cycles."],
+["The Bruce effect is strongest in the first few days after mating, before the embryos implant.","Bruce = bruised pregnancy: strange male, lost litter."],
+["Rabbits have no footpads. Their feet are covered in fur, which can wear away and cause sore hocks.","Dewlap = chin flap."]
+],[
+["Rabbits are prone to heatstroke when it gets above about 85°F (29°C).","Big ears = big radiators."],
+["Rodent males can pull their testes up into the abdomen, so look at the distance, not just for testes.","Longer gap = guy."],
+["Under ultraviolet light, porphyrin glows pink-red, which helps tell it apart from blood.","Red tears come from the gland behind the eye."],
+["Guinea pig litters are small, usually about 2 to 4 pups.","Breed by six months, or the pelvis locks."],
+["A hamster in torpor can look dead. Check gently for slow breathing.","Cold hamster = sleepy hamster."],
+["Mice can't sweat or pant well, so they rely on nests, behavior and tail blood flow.","Tail = radiator."],
+["The cecum is the largest part of a rabbit's digestive tract.","Cecum = fermentation tank."],
+["BALB/c mice and Sprague-Dawley and Wistar rats are common albino lines.","Albino = no color, pink eyes, protect from bright light."],
+["C57BL/6, called B6 or Black 6, is the most widely used inbred mouse strain.","Inbred = near-identical twins, 20 generations deep."],
+["Wistar and Long-Evans rats and CD-1 and Swiss Webster mice are also outbred.","Outbred = out-of-family mix = variety."],
+["Mice breathe roughly 100 to 200 times a minute.","Small body, fast engine."],
+["Guinea pigs and rabbits are herbivores, plant eaters only.","Omni = all: they eat everything."]
+]],
+hus:[[
+["Pups left in past weaning age cause overcrowding and unplanned pregnancies.","Too many in the box? Report and split."],
+["Bags of treated feed are labeled as irradiated or autoclavable.","Barrier in, germs out: even the food gets treated."],
+["Feed should be stored at or below about 70°F (21°C) to protect its nutrients.","Six months to eat it."],
+["Some facilities give guinea pigs extra vitamin C in water or as fresh produce.","Guinea pig feed: 90 days, or the C fades away."],
+["Check hoppers daily so feed never runs out, including before weekends.","Food in the lid, not on the floor."],
+["Reverse osmosis is another way facilities purify drinking water.","Acid or chlorine = fewer bugs in the bottle."],
+["Automatic watering lines are flushed regularly so bacteria don't build up.","Tap the tube, see the drop."],
+["Inside a cage (the microenvironment) it can be warmer and more humid than the room (the macroenvironment).","Primary = the first enclosure the animal touches."],
+["Wire floors are used only when there is a scientific reason, such as some metabolism studies.","Solid floor + bedding = comfy feet."],
+["Common contact beddings include corncob, paper and hardwood chips.","Contact = touching the animal."],
+["Cold-stressed mice eat more to stay warm, which can affect research results.","Mice like it hot: about 30°C."],
+["Daily checks cover feed, water, cage condition and each animal's health and behavior.","Every animal, every day."]
+],[
+["Rabbits can't vomit, so hair they swallow while grooming has to pass through the gut.","Hay keeps the gut moving."],
+["Guinea pigs squeal and whistle, often when they hear feed bags rustle.","Startle a guinea pig, start a stampede."],
+["Gerbils without a way to burrow may develop repetitive digging, a stereotypy.","Gerbils dig, so give them depth."],
+["Even brief light during the dark phase can disrupt hormones such as melatonin.","Red light = the rodent's nearly invisible light."],
+["If temperature or humidity is out of range, report it right away, not at the end of the shift.","If it isn't written down, it didn't happen."],
+["Census counts are often taken at the same time each day or week, using cage cards or barcodes.","Census = count."],
+["Never leave animals in hallways or vehicles where the temperature isn't controlled.","Cover and keep moving."],
+["Two litters can arrive close together in a trio, so watch for overcrowding.","Trio = 1 male + 2 females."],
+["Pups are sexed at weaning by anogenital distance.","Wean, sex, separate."],
+["The morning a plug is found is usually counted as day 0.5 of pregnancy (E0.5).","Plug in the morning = mated last night."],
+["A flooded cage is an emergency for pups, which can't keep themselves warm.","Clean and dry beats the schedule."],
+["Huts, tubes and nesting material are the most common rodent enrichment.","A place to hide = less stress."]
+]],
+hea:[[
+["Head tilt in rats can come from Mycoplasma infecting the middle ear.","Rat chatter = Mycoplasma matter."],
+["MHV spreads easily through feces and bedding, which is why sentinels get dirty bedding.","MHV = Mouse Hepatitis Virus, top of the watch list."],
+["Its spores survive in the environment, so sporicidal disinfectants are needed.","Tyzzer's = Clostridium = spore trouble."],
+["Diarrhea in young rabbits can be fatal within days.","Low fiber = loose stool."],
+["E. cuniculi spreads through the urine of infected rabbits.","Tilted head: think ear or E. cuniculi."],
+["Trimming the hind toenails is sometimes used to reduce scratch damage in ulcerative dermatitis.","B6 = Black 6 = bad skin."],
+["Fighting is more common after cage changes because familiar scents are removed.","Male mice bite behind."],
+["Hydrocephalus is common in some strains, including C57BL/6.","Dome = fluid on the brain."],
+["Rectal prolapse in mice can be linked to infections such as Helicobacter or Citrobacter.","Red tissue out the back = report now."],
+["Small animals lose heat fast because their surface area is large compared with their body size.","Cold, still, huddled."],
+["Report what you see, such as hunched and rough coat, rather than guessing a diagnosis.","Signs you see; symptoms they say."],
+["Grimace signs include narrowed eyes, a bulging nose or cheeks, and ears pulled back.","Pain shows on the face."]
+],[
+["Common analgesics for lab animals include buprenorphine and meloxicam.","An-algesic = no pain. An-esthetic = no feeling."],
+["Recovering animals are often housed alone until fully awake, so cagemates don't hurt them.","Warm and watched until walking."],
+["Stereotypies can affect research data, not just welfare.","Stereo-typed = the same move over and over."],
+["Most routine procedures, such as a simple injection or blood draw, fall in Category C.","C = calm: momentary pain only."],
+["Surgery under anesthesia with pain relief afterward is the classic Category D example.","D = drugs relieve it."],
+["Category E studies must be explained in the annual USDA report.","E = extreme: no relief."],
+["Common secondary methods include cervical dislocation, opening the chest (thoracotomy) and exsanguination.","Make sure: always a second step."],
+["CO2 alone is not recommended for newborn rodents, because newborns resist its effects.","Gradual fill, less distress."],
+["Necropsy samples can reveal colony infections that sentinel testing missed.","Necro = death. -opsy = to look."],
+["Report any unexpected death, even a single one.","Mortality = mortal = death."],
+["Body condition is commonly scored from 1 (emaciated) to 5 (obese).","Feel the bones: spine and hips."],
+["Report concerns as soon as you see them. Don't wait for the next scheduled check.","Can't eat, can't drink, can't move? Report it."]
+]],
+san:[[
+["Quats are also weakened by organic matter and some soaps, so clean and rinse first.","Quats can't quash spores."],
+["Chlorine dioxide is often used to decontaminate rooms and equipment going into a barrier.","Chlorine dioxide = deep clean."],
+["Alcohol is flammable. Keep it away from open flames and sparks.","70 beats 100."],
+["Detergents lift grime and disinfectants kill germs. Some products do both.","Detergent = dirt. Disinfectant = germs."],
+["Washer chemicals come from an automatic dosing system. Never mix acids and alkalis by hand.","Acid eats the scale."],
+["Items must be loaded so water reaches every surface, usually open side down.","Tunnel: in one end, out the other."],
+["Racks and carts are washed less often than cages, but still on a regular schedule.","Big stuff rolls into the rack washer."],
+["HEPA stands for high-efficiency particulate air.","HEPA catches 99.97%."],
+["Biological indicators are the strongest proof of sterility, because they test real spores.","Inside strip = steam got inside."],
+["Ethylene oxide is toxic and flammable, so it is used only in special sterilizers.","EtO: no heat, but needs airing out."],
+["Irradiated feed and bedding are not radioactive afterward.","Gamma rays zap germs, no heat."],
+["Clean surfaces before floors, so falling dust lands on areas not yet cleaned.","Top to bottom, clean to dirty."]
+],[
+["Steam and hot surfaces near washers are a burn risk too.","Loud machines = earplugs."],
+["Only the person who placed a lock should remove it.","Lock it, tag it, then touch it."],
+["Eyewash stations should be close to where chemicals are handled.","Read the SDS before you pour."],
+["Launder or replace mop heads often, because they can spread germs.","One color, one zone."],
+["Insects such as cockroaches can also carry pathogens into animal areas.","Signs of pests? Tell, don't treat."],
+["Many rooms have pressure gauges or monitors outside the door.","Air goes in = negative."],
+["Never reach into a sharps container.","Three-quarters full? Close it up."],
+["Biohazard waste is often autoclaved before final disposal.","Red bag = biohazard."],
+["Carcasses from infectious studies need special labels and handling.","Bag, tag, freeze."],
+["If one factor drops, such as temperature, the others must increase to get the same result.","Heat, chemicals, force, time."],
+["Clean items stored too long may need to be sanitized again, per SOP.","Clean stays clean: covered and off the floor."],
+["Washers have door interlocks. Never bypass them.","Wait for the cycle to finish."]
+]],
+reg:[[
+["Farm animals used for food or fiber research are also outside the AWA's lab animal rules.","AWA covers warm-blooded animals, except rats, mice and birds bred for research."],
+["Category B covers animals bred, held or conditioned but not yet used in research.","B = bred and held."],
+["PHS Policy uses the Guide as its standard for animal care.","PHS = all vertebrates."],
+["Institutions with an Assurance report to OLAW every year.","Assurance = a promise to follow PHS Policy."],
+["The attending veterinarian must have access to all animals.","The vet's word is final on medical care."],
+["The IACUC reports to the Institutional Official.","IO = the boss of the program."],
+["A suspension requires a vote of a quorum of the IACUC at a convened meeting.","The IACUC can say stop."],
+["Under PHS Policy, protocols must be fully re-reviewed at least every 3 years.","Change the plan? Get it approved first."],
+["GLP studies need a quality assurance unit and very detailed records.","GLP = good lab practice = good records."],
+["Training records should show what you were trained on and when.","Trained before you touch."],
+["Workers have the right to report unsafe conditions without retaliation.","OSHA = Occupational Safety and Health Administration."],
+["Tetanus vaccination is commonly recommended for animal workers.","Occ health protects people; vets protect animals."]
+],[
+["Allergy is one of the most common work-related health problems for people who work with lab animals.","Sneezing at work? Report it early."],
+["Bites from nonhuman primates need immediate, extended washing because of herpes B risk.","Wash first, then report."],
+["Symptoms include fever, rash and joint pain.","Rat bite fever = Streptobacillus."],
+["Infected mice and hamsters may look completely healthy.","LCMV hides in healthy-looking mice and hamsters."],
+["Q fever can spread through the air in dust contaminated with birth fluids.","Q fever: sheep and goats, Coxiella."],
+["Ringworm shows up as circular patches of hair loss on animals and itchy rings on people.","Ringworm = a ring-shaped fungus. No worm."],
+["Each level adds stricter practices, PPE and facility features.","Higher number, higher hazard."],
+["Formalin is a solution of formaldehyde in water.","Formaldehyde = fixative and carcinogen."],
+["Report early aches or tingling before they become injuries.","Ergonomics fits the job to the worker."],
+["Know where your nearest fire alarm pull station and exits are.","RACE: Rescue, Alarm, Contain, Extinguish."],
+["Most portable extinguishers empty in about 10 to 20 seconds.","PASS: Pull, Aim, Squeeze, Sweep."],
+["Many facilities also restrict who can enter and require ID badges.","What happens in the vivarium stays in the vivarium."]
+]]};
+const NEW={
+tec:[[
+["How is the correct length for a gavage needle measured?",["From the tip of the nose to the last rib","From the nose to the tip of the tail","From ear to ear","Any length works"],"Nose to last rib approximates the distance from the mouth to the stomach.","Never force a gavage needle. Resistance can mean it is in the windpipe.","Nose to last rib = mouth to stomach."],
+["Which identification method uses a numbered tag clipped through the ear?",["Ear tag","Tattoo","Microchip","Cage card"],"Ear tags are metal or plastic and carry a number or barcode.","Ear tags can tear out, so check them during routine handling.","Tag = like a livestock ear tag."],
+["In mice, tattoos for identification are commonly placed on the:",["Tail","Back","Stomach","Whiskers"],"Tail tattoos are permanent and easy to read.","Tattoos can be read without a scanner, unlike microchips.","Tail tattoo = permanent ink you read at a glance."],
+["What is a safe way to weigh a rabbit?",["Place it in a container on a tared scale","Hold it by the ears over the scale","Weigh it on a hanging scale by its legs","Guess from its size"],"A box on a tared scale keeps the rabbit calm and gives an accurate weight.","Weigh at the same time of day each time, because eating changes body weight.","Box, tare, weigh."],
+["Which injection route uses the smallest volumes in mice?",["Intramuscular (IM)","Subcutaneous (SC)","Intraperitoneal (IP)","Oral gavage"],"Mouse muscles are tiny, so IM volumes are very small.","IM volumes in mice are often around 0.05 mL per site.","Tiny muscle, tiny volume."],
+["Before giving any treatment, you should confirm:",["The right animal, drug, dose, route and time","Only the drug name","Only the time","Only the cage location"],"Checking all five prevents medication errors.","Record each treatment right away on the treatment record.","Five rights: animal, drug, dose, route, time."],
+["How many milliliters are in 0.5 liters?",["500 mL","50 mL","5 mL","5,000 mL"],"1 liter = 1,000 mL, so 0.5 L = 500 mL.","Milli means one-thousandth, so 1 mL is a thousandth of a liter.","Milli = 1/1000."],
+["A drug is 5 mg/mL. The dose is 2 mg. How much do you give?",["0.4 mL","2.5 mL","10 mL","4 mL"],"2 mg ÷ 5 mg/mL = 0.4 mL.","A misplaced decimal point is a 10-fold dosing error, so double-check decimals.","What you want ÷ what you have."]
+],[
+["Picking mice up with a tunnel or cupped hands, instead of by the tail:",["Reduces stress and anxiety","Is never allowed","Makes them more aggressive","Causes tail injuries"],"Research shows tunnel and cup handling makes mice calmer and less fearful.","Calmer mice are easier to work with and can give more reliable data.","Tunnel = calm. Tail = tense."],
+["Before an injection, the site is often wiped with:",["70% alcohol","Bleach","Water only","Cage-wash detergent"],"Alcohol reduces surface bacteria at the injection site.","Use a new sterile needle for each animal unless your SOP says otherwise.","Wipe, then poke."],
+["When inserting a needle, the bevel (slanted opening) usually faces:",["Up","Down","Sideways","It doesn't matter"],"Bevel up lets the sharp point enter smoothly with less tissue damage.","After use, needles go straight into a sharps container, never recapped.","Bevel up for a clean start."],
+["During a tail vein injection, a bump forms under the skin. This means:",["The needle is outside the vein, so stop and retry closer to the body","The injection is going perfectly","The mouse is allergic","You should push harder"],"A bump (bleb) means the fluid is going under the skin, not into the vein.","When an IV injection is in the vein, the fluid flows easily and the vein clears.","Vein clears = in. Bump appears = out."],
+["After drawing blood, you should:",["Apply gentle pressure until the bleeding stops","Leave it to bleed","Wash it with cold water only","Return the animal immediately without checking"],"Gentle pressure stops bleeding and reduces bruising.","Note any extra bleeding or bruising and check the animal afterward.","Press until it rests."],
+["Euthanasia must be performed by:",["Trained people, using methods approved in the protocol","Anyone in the facility","Only the investigator, by any method","Only the USDA"],"The IACUC-approved protocol lists the allowed methods, and staff must be trained.","Death must always be confirmed afterward.","Trained + approved."],
+["Mouse body weights are usually recorded in:",["Grams","Kilograms","Pounds","Ounces"],"Mice weigh only 20 to 40 g, so grams give useful precision.","Rabbits and larger animals are usually weighed in kilograms.","Small animal, small unit."],
+["A rat weighs 0.35 kg. How many grams is that?",["350 g","35 g","3.5 g","3,500 g"],"1 kg = 1,000 g, so 0.35 × 1,000 = 350 g.","To go from kg to g, move the decimal three places to the right.","Kilo = 1,000."]
+]],
+bio:[[
+["At about what age do baby mice open their eyes?",["About 12 to 14 days","At birth","About 1 month","About 3 days"],"Mouse pups are born with their eyes closed and open them at about 2 weeks.","Pups start nibbling solid food at about 2 weeks too.","Eyes at two weeks, weaned at three."],
+["About how long does a laboratory mouse usually live?",["About 2 years","About 6 months","About 10 years","About 20 years"],"Most lab mice live about 1.5 to 3 years.","Rats commonly live about 2 to 3 years.","Mice: about two birthdays."],
+["What is the typical gestation period of a Syrian hamster?",["About 16 days","About 31 days","About 63 days","About 21 days"],"Hamsters have the shortest gestation of the common lab rodents, about 15 to 18 days.","It is one of the shortest pregnancies of any placental mammal.","Hamster: sixteen, sweet and short."],
+["What is the typical gestation period of a rabbit?",["About 31 days","About 16 days","About 63 days","About 5 months"],"Rabbits are pregnant for about a month (29 to 35 days).","Rabbits don't have a regular estrous cycle, because mating triggers ovulation.","Rabbit: about a month."],
+["Which of these lab species has no visible tail?",["Guinea pig","Rat","Gerbil","Hamster with a long tail"],"Guinea pigs have no external tail.","Guinea pigs come from South America and are also called cavies.","Guinea pig: no tail, all tummy."],
+["Gerbils have a scent gland on their belly. They use it to:",["Mark their territory by rubbing it on objects","Produce milk","Store water","Digest fiber"],"The ventral gland is a scent-marking gland.","The gland is larger in males.","Belly gland = gerbil's signature."],
+["Rats breathe mainly through their:",["Nose, because they are obligate nose breathers","Mouth","Skin","Ears"],"Rats depend on breathing through their nose.","That is why nasal discharge or a blocked nose can seriously distress a rat.","Rats breathe through the nose only."],
+["How many nipples does a female mouse usually have?",["10 (5 pairs)","4 (2 pairs)","12 (6 pairs)","20 (10 pairs)"],"Mice have 5 pairs of mammary glands.","Rats have 12 nipples (6 pairs).","Mouse 10, rat 12: bigger animal, bigger number."]
+],[
+["Normal rabbit urine can look:",["Cloudy, and yellow to red-orange","Always perfectly clear","Bright blue","Black"],"Rabbits pass extra calcium in their urine, making it cloudy. Plant pigments can turn it red-orange.","Red urine is often pigment, not blood, but report it if you are not sure.","Rabbit pee: cloudy and colorful is normal."],
+["Rabbits are most active at:",["Dawn and dusk (crepuscular)","Midday","Midnight only","All hours equally"],"Crepuscular animals are active at twilight.","Mice and rats are nocturnal, most active at night.","Crepuscular = twilight critters."],
+["When female mice are housed together, they usually:",["Get along without serious fighting","Fight constantly","Must be separated at weaning","Stop eating"],"Female mice are generally less aggressive than males.","Males are the sex most likely to fight when grouped.","Girls group, boys brawl."],
+["At about what age are guinea pigs weaned?",["About 2 to 3 weeks","About 3 months","About 6 months","At birth"],"Guinea pigs are precocial, so they wean early, at about 14 to 21 days.","Guinea pig pups begin eating solid food within days of birth.","Precocial pups wean quick."],
+["How far back do a hamster's cheek pouches reach?",["To its shoulders","Only to its jaw","To its tail","They are inside the stomach"],"The pouches are large and stretch back to the shoulders.","The pouches have been used in research because they have a weak immune response.","Pouch to shoulders: a built-in backpack."],
+["A healthy adult rat's incisors are:",["Yellow-orange on the front surface","Pure white","Black","Blue"],"Pigmented enamel on the front is normal in rats.","Only the front surface has enamel, which keeps a sharp chisel edge as the teeth wear.","Yellow teeth = healthy rat."],
+["Compared with humans, a rabbit's normal body temperature is:",["Higher, about 101 to 104°F (38.5 to 40°C)","Lower, about 90°F","The same","Much lower, about 80°F"],"Rabbits run warmer than people.","Because they run warm and can't sweat, rabbits overheat easily.","Rabbits run warm."],
+["Gerbils naturally live:",["In family groups, so they are usually housed in pairs or groups","Completely alone like hamsters","Only with rats","In trees"],"Gerbils are social. Pairs are usually formed while young.","Introducing unfamiliar adult gerbils can lead to fighting.","Gerbils: family groups, not loners."]
+]],
+hus:[[
+["Ammonia builds up in cages mainly from:",["Urine broken down by bacteria","Feed dust","Water bottles","Cage lids"],"Bacteria convert urea in urine to ammonia.","Ammonia irritates the eyes and airways of animals and staff.","Pee + bacteria = ammonia."],
+["In animal housing terms, the macroenvironment is:",["The room around the cages","The inside of the cage","The animal's nest","The feed hopper"],"Macro = big, the room. Micro = small, inside the cage.","The building's HVAC system controls the room's temperature, humidity and air changes.","Macro = big = room."],
+["Why is a sudden rise in room temperature an emergency?",["Animals can overheat quickly, especially in crowded cages","It is not an emergency","It only affects feed","It only affects staff comfort"],"Rodents and rabbits can't cool themselves well.","Report HVAC alarms or unusual temperature readings immediately.","Hot room = urgent call."],
+["Rabbits should have enough cage space to:",["Make normal posture changes, such as sitting up and stretching out","Run laps","Climb trees","Swim"],"The Guide says animals should be able to make normal postural adjustments.","Guide space recommendations are minimums, not targets.","Sit up, stretch out."],
+["Enrichment items must be:",["Kept clean or replaced, and approved if they could affect research","Never removed from cages","Chosen by each technician freely","Made of wood only"],"Dirty enrichment carries germs, and some items can affect studies.","Clear new enrichment with the investigator and your facility's process.","Enrich, but keep it clean and approved."],
+["Why should light timers in animal rooms be checked regularly?",["A failed timer can disrupt the light cycle and affect animals and research","Timers never fail","To save money only","It is not necessary"],"Light cycles control breeding, hormones and behavior.","Many facilities use alarms or logs to catch timer failures.","Check the clock that controls the lights."],
+["After animals arrive from a vendor, they usually get:",["A stabilization period of at least a few days before use","No time to adjust","Immediate surgery","Food only on the first day"],"Shipping is stressful and changes body weight, hormones and immune function.","Some facilities also quarantine new arrivals.","Arrive, rest, then research."],
+["Feed that is wet, moldy or past its use-by date should be:",["Thrown out","Dried and used","Mixed with fresh feed","Given to breeding animals only"],"Spoiled feed can make animals sick.","Moldy feed can contain toxins that harm animals.","Wet, moldy or old? Throw it out."]
+],[
+["Which rabbits are usually easiest to house together?",["Females (does), introduced carefully","Intact adult males (bucks)","Any rabbits, without introduction","Rabbits must always be housed alone"],"Intact bucks often fight. Does are more likely to get along.","Introduce rabbits gradually and watch for fighting.","Bucks battle; does do better."],
+["Why is feed used first in, first out (FIFO)?",["So the oldest feed is used before it expires","So bags are lighter","So new feed stays fresh forever","It doesn't matter"],"Rotating stock keeps feed within its shelf life.","Record milling dates when feed arrives.","FIFO: first in, first out."],
+["Why can individually ventilated cages often go longer between changes?",["Air flow keeps them drier and lowers ammonia","Animals in them eat less","They have no bedding","They are never dirty"],"Ventilation removes moisture and ammonia from the cage.","Check that the IVC blower is working. A failure can quickly harm animals.","More air, drier cage."],
+["When servicing several rooms, a common order is:",["Healthiest and cleanest rooms first, quarantine or sick rooms last","Sick rooms first","Any order","Alphabetical"],"This avoids carrying germs to the most vulnerable animals.","If you must go from a dirty area to a clean one, change PPE first.","Healthiest first, sickest last."],
+["Breeding records track:",["Litters, dates and parentage","Room temperature only","Feed brands","Staff schedules"],"Records show which animals are breeding well and keep genetic lines correct.","Good records help spot poor breeders early.","Who, when, how many."],
+["Rodents can hear ultrasound. This means:",["Equipment noises that people can't hear may still stress them","They can't hear normal sounds","Noise never bothers them","They hear only low sounds"],"Mice and rats hear much higher pitches than humans.","Running water, squeaky carts and some electronics produce ultrasound.","If they can hear it, it can stress them."],
+["Sick, post-surgery or very young animals may need:",["Food or gel placed on the cage floor where they can reach it","Food removed","Less bedding","No water"],"Weak animals may not be able to reach a hopper or sipper.","Gel diets provide both food and water.","If they can't reach it, they can't eat it."],
+["Why check that cage lids are seated properly?",["To prevent escapes and keep filter tops working","For appearance only","To make cages heavier","It isn't necessary"],"A loose lid lets animals out and air in unfiltered.","Report escaped animals and handle them per facility SOP.","Lid on tight, mouse stays put."]
+]],
+hea:[[
+["Sendai virus mainly affects the:",["Respiratory tract","Skin","Teeth","Tail"],"Sendai is a respiratory virus of mice and rats.","Sentinel programs screen for Sendai along with MHV and other agents.","Sendai = sneezy."],
+["Pinworms in mice can be detected with:",["A tape test of the skin around the anus, or a fecal exam","A blood pressure check","An X-ray","A hearing test"],"Some pinworm eggs stick around the anus, where tape picks them up.","Pinworm eggs survive a long time in the environment.","Tape the bottom to find pinworms."],
+["Hair loss with heavy scratching and scabs in mice suggests:",["Fur mites or dermatitis, rather than barbering","Normal molting","Too much feed","Good health"],"Barbering usually leaves smooth skin. Mites cause itching and skin damage.","Mites are ectoparasites and spread between cages.","Itchy + hair loss = check for mites."],
+["Drooling (slobbers) and weight loss in a rabbit or guinea pig may mean:",["Overgrown teeth (malocclusion)","Normal grooming","Pregnancy","Too much water"],"Overgrown cheek teeth make chewing painful.","Trained staff can trim or file overgrown teeth.","Slobbers = check the teeth."],
+["Cyanosis means:",["A bluish color from lack of oxygen","Hair loss","Weight gain","Diarrhea"],"Blue or gray ears, feet or tail suggest poor oxygen.","Cyanosis is an emergency. Report it at once.","Cyan = blue."],
+["Torticollis means:",["Head tilt (twisted neck)","Tail loss","Toe infection","Teeth grinding"],"Torticollis is a twisted neck that causes head tilt.","Head tilt is especially common in rabbits.","Torti-collis = twisted neck."],
+["Alopecia means:",["Hair loss","Diarrhea","Fever","Pregnancy"],"Alopecia is the medical term for hair loss.","Causes include barbering, mites, dermatitis and hormone changes.","Alopecia: the hair is all off."],
+["A mouse is less active during the light period. This is:",["Normal, because mice are nocturnal","Always a sign of illness","A sign of dehydration","Lethargy that must be treated"],"Compare activity with what is normal for the time of day.","Lethargy means abnormally low energy compared with what is normal.","Know normal before you call it abnormal."]
+],[
+["Which sign means a rodent may be near death (moribund)?",["It cannot get up or right itself and does not respond","It is grooming","It is eating","It is building a nest"],"Inability to stand and unresponsiveness are classic moribund signs.","Moribund animals are usually euthanized under the protocol's humane endpoints.","Can't get up = moribund."],
+["A common weight-loss humane endpoint is a loss of about:",["20% of starting body weight","1%","5% in a year","50% or more"],"Many protocols use about 20% weight loss as an endpoint.","The exact endpoint is written in each IACUC protocol.","Twenty percent down = time to report."],
+["After surgery, a mouse is hunched, squinting and moving little. This suggests:",["Pain that should be reported","Normal recovery","Hunger only","Boredom"],"Hunching, squinting and reduced movement are pain signs.","Reporting lets the vet adjust pain relief.","Hunched + squint = hurting."],
+["Why do rodents often hide signs of illness?",["They are prey animals, so showing weakness is dangerous in the wild","They are not able to get sick","They feel no pain","They are trained to"],"Prey species instinctively hide weakness.","By the time a mouse looks sick, it may be quite ill.","Prey animals hide weakness."],
+["Gel diets on the cage floor are often given to:",["Sick, post-surgery or older animals","Every healthy animal","Only breeders","No animals"],"Gels give both food and water in an easy-to-reach form.","Place them where weak animals can reach without climbing.","Gel = food + water."],
+["In newborn mice, a white milk spot visible on the belly shows that:",["The pups are nursing","The pups are sick","The pups are dehydrated","The mother is pregnant again"],"Milk in the stomach shows through the thin skin.","Pups without milk spots may need to be checked or fostered.","White spot = full of milk."],
+["Diarrhea in mice is often seen as:",["A wet, stained tail and bottom","A dry coat","More nest building","Bright eyes"],"Fecal staining around the tail and anus points to diarrhea.","Diarrhea can dehydrate small animals quickly.","Dirty bottom = check the gut."],
+["Who decides on treatment for a sick research animal?",["The veterinarian, working with the investigator","The cage-wash staff","Any technician","The animal's cage mates"],"Technicians observe and report. Veterinarians diagnose and treat.","Treatments must not interfere with the study without the investigator knowing.","Techs observe, vets prescribe."]
+]],
+san:[[
+["According to the Guide, solid-bottom rodent cages and water bottles are usually sanitized at least:",["Once a week","Once a year","Once a month","Only when visibly dirty"],"Solid-bottom caging, bottles and sipper tubes usually need weekly sanitation.","Cage tops and other accessories are generally sanitized at least every 2 weeks.","Bottoms and bottles: weekly."],
+["Why must caging be rinsed well after detergent?",["Leftover chemicals can irritate animals and affect research","Rinsing is optional","To make cages heavier","To add shine"],"Residue on cages and bottles can harm animals.","Washers use final rinses to remove chemical residue.","Wash, then rinse it all away."],
+["Why are sipper tubes hard to clean?",["Their narrow openings trap debris and germs","They are made of glass","They are too large","They are never dirty"],"Small openings need special washing, or autoclaving.","Many facilities autoclave sipper tubes or replace them.","Small hole, big germ hideout."],
+["What makes a steam autoclave sterilize?",["Moist heat under pressure for a set time","Cold air","Ultraviolet light","Soap"],"Pressurized steam reaches 121°C (250°F) and kills spores given enough time.","Trapped air blocks steam, so autoclaves remove air before the cycle.","Steam + pressure + time."],
+["Dry heat sterilization, used for some glassware:",["Needs higher temperatures and longer times than steam","Works faster than steam","Uses cold air","Needs no heat"],"Dry heat transfers less efficiently than steam.","Dry heat is useful for items that steam would damage or rust.","Dry needs more heat."],
+["A dunk tank is used to:",["Pass items into a barrier through a liquid disinfectant","Wash animals","Store feed","Cool autoclaves"],"Items are submerged long enough to disinfect them on the way in.","Follow the disinfectant's contact time before removing items.","Dunk = disinfect on the way in."],
+["A pass-through (double-door) autoclave:",["Is loaded from the dirty side and unloaded on the clean side","Has only one door","Is used only for feed","Is a cage washer"],"It moves items into the clean area through sterilization.","Only one door opens at a time, like an airlock.","Dirty side in, clean side out."],
+["Before moving from the dirty side of cage wash to the clean side, staff must:",["Change PPE (and sometimes shower), per SOP","Just walk through","Only wash their hands","Wear more gloves over the dirty ones"],"Crossing without changing would carry contamination to clean items.","Some barrier facilities require a shower before entry.","Change before you cross."]
+],[
+["A common bleach dilution for disinfecting surfaces is about:",["1 part bleach to 10 parts water","1 part bleach to 1,000 parts water","Pure bleach, undiluted","1 part water to 1 part bleach, mixed with ammonia"],"About 1:10 is commonly used for disinfection.","Diluted bleach loses strength, so it is usually mixed fresh, often daily.","One to ten for bleach."],
+["Disinfectant labels in the US are regulated by:",["The EPA","The FDA","The USDA","OLAW"],"The EPA registers disinfectants and their label claims.","The label lists which germs the product kills and the contact time needed.","EPA = the agency for germ killers."],
+["How should a spill of animal blood be cleaned?",["Wear PPE, absorb the spill, then disinfect the area","Wipe with a dry towel only","Leave it for the next shift","Rinse it down the floor drain with no PPE"],"Absorbing first lets the disinfectant reach the surface.","Report spills of hazardous agents per your biosafety SOP.","Absorb, then disinfect."],
+["Ventilated bedding disposal stations protect workers by:",["Pulling dust and allergens away from the breathing zone","Cooling the room","Sterilizing bedding","Weighing waste"],"Air flows away from the worker into a filter.","Dumping bedding is one of the highest allergen-exposure tasks.","Dump under the hood."],
+["In a cage-wash area, air should generally flow:",["From the clean side toward the dirty side","From the dirty side toward the clean side","Equally both ways","It doesn't matter"],"Air moving from clean to dirty keeps contamination out of clean areas.","Doors between the two sides should stay closed.","Two sides, never mix."],
+["Why change mop water often?",["Dirty water spreads contamination instead of removing it","It gets too cold","It evaporates","Mop water never needs changing"],"Mopping with dirty water redistributes germs.","Mop from the cleanest part of the room toward the exit.","Dirty water = dirty floor."],
+["Where should PPE worn in an animal room be removed?",["At the exit of that area, before going elsewhere","At home","In the break room","In the clean cage storage area"],"Taking PPE off at the exit keeps contamination in that area.","Wash your hands after removing gloves.","Leave the PPE where you used it."],
+["Which tools can verify that a surface was cleaned well?",["ATP swabs or RODAC contact plates","A thermometer","A scale","A cage card"],"ATP meters detect leftover organic material; RODAC plates grow bacteria from the surface.","ATP results come in seconds; culture plates take days.","Swab it to prove it."]
+]],
+reg:[[
+["The Animal Welfare Act was first passed in:",["1966","1906","1999","2011"],"The Laboratory Animal Welfare Act became law in 1966.","The 1985 amendments required institutions to have IACUCs.","AWA started in 1966."],
+["Who first described the 3 Rs?",["Russell and Burch, in 1959","The USDA, in 2011","Louis Pasteur","AALAS"],"William Russell and Rex Burch introduced the 3 Rs.","Their book is The Principles of Humane Experimental Technique.","Russell and Burch: the 3 Rs."],
+["An IACUC quorum means:",["More than half of the voting members are present","Exactly 3 members","Only the chair","All members, without exception"],"Business at a convened meeting requires a quorum.","Approving a protocol at a meeting needs a majority vote of the quorum.","Quorum = more than half."],
+["USDA inspections of research facilities are usually:",["Unannounced","Scheduled a year ahead","Never done","Done only by phone"],"Inspectors can arrive without notice.","USDA inspection reports are made public.","USDA shows up without warning."],
+["An animal use protocol must describe:",["The species and number of animals, the procedures, pain relief and euthanasia","Only the investigator's name","Only the funding source","Only the room number"],"The IACUC reviews all of these before approving work.","Investigators must also justify the species and the number of animals.","Who, how many, what, why and how it ends."],
+["Under the AWA and PHS Policy, IACUC records are generally kept for at least:",["3 years after the activity ends","1 month","100 years","They are not kept"],"Records must be kept for at least 3 years after the activity is completed.","Records must be available to inspectors from the USDA or OLAW.","Keep records three years."],
+["An IACUC member who is on the research team for a protocol should:",["Not vote on that protocol, because of conflict of interest","Vote first","Chair the review","Approve it alone"],"Members with a conflict cannot take part in the review, except to give information.","Conflict-of-interest rules keep protocol review fair.","You can't grade your own homework."],
+["AAALAC International site visits usually happen:",["Every 3 years","Every month","Only once ever","Every 20 years"],"Accredited programs are revisited about every 3 years.","Accredited programs also file annual reports with AAALAC.","AAALAC visits every three years."]
+],[
+["An N95 respirator must be:",["Fit-tested to make sure it seals to your face","Worn loose","Shared between workers","Used only once a year"],"A respirator that doesn't seal does not protect you.","Fit testing is usually repeated every year.","No fit, no protection."],
+["Hantavirus is associated with:",["Wild rodents, such as deer mice","Lab rabbits","Fish","Guinea pig feed"],"Hantavirus spreads from wild rodent urine, droppings and saliva.","This is another reason wild rodents must be kept out of facilities.","Hanta = wild rodents."],
+["Salmonella and similar germs can spread from animal feces to people through:",["Contaminated hands, if you don't wash them","The air conditioning only","Reading cage cards","Wearing gloves"],"Fecal-oral spread happens when contaminated hands reach the mouth.","Handwashing is the best single way to prevent many zoonoses.","Feces to fingers to food: wash your hands."],
+["Tuberculosis (TB) screening is commonly required for people working with:",["Nonhuman primates","Mice","Fish","Insects"],"Primates and people can pass TB to each other.","Primates can catch TB from people, too.","Primates and TB testing go together."],
+["A pregnant animal worker should:",["Talk with occupational health about risks such as LCMV, Toxoplasma and anesthetic gases","Keep it secret","Quit immediately","Do nothing differently, ever"],"Some exposures carry special risks in pregnancy.","Cats can carry Toxoplasma, a known risk during pregnancy.","Pregnant? Tell occ health."],
+["Chemicals moved into a secondary container (like a spray bottle) must be:",["Labeled with the contents and hazards","Left unlabeled","Labeled only with the date","Thrown out immediately"],"OSHA requires workplace chemical containers to be labeled.","Never use a chemical from an unlabeled container.","No label, no use."],
+["After a needlestick, you should:",["Wash with soap and water, then report it right away","Ignore it if there is no blood","Wait until the end of the week","Squeeze it and keep working"],"Quick reporting matters because some exposures need fast treatment.","Report it even if it seems minor.","Wash, report, follow up."],
+["The radiation hazard symbol looks like:",["A three-bladed propeller (trefoil)","A skull and crossbones","A flame","A circle with a slash"],"The trefoil marks areas or materials with radiation.","Radioactive materials require separate training and monitoring.","Three blades = radiation."]
+]]};
+TOPICS.forEach(t=>t.sets.forEach((s,n)=>{s.forEach((q,i)=>q.push(FX[t.id][n][i][0],FX[t.id][n][i][1]));NEW[t.id][n].forEach(q=>s.push(q))}));
+
 const KEY="alat-drills-v1",L="ABCD",$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -314,7 +596,7 @@ function render(){const c=S.cur,qs=setQs(c.id),qi=c.queue[c.pos],q=qs[qi],p=c.pe
   $("opts").innerHTML=p.map((k,j)=>`<button class="opt${ans&&j===ri?" right":""}${ans&&j===c.pick&&j!==ri?" wrong":""}" data-j="${j}"${ans?" disabled":""}><b>${L[j]}.</b><span>${esc(q[1][k])}</span></button>`).join("");
   if(!ans){$("fb").innerHTML="";return}
   const ok=c.pick===ri,last=c.pos===c.queue.length-1;
-  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3 class="${ok?"good":""}" style="${ok?"":"color:var(--bad)"}">${ok?"Correct":"Not quite"}</h3>${ok?"":`<p><b>Answer: ${esc(q[1][0])}</b></p>`}<p>${esc(q[2])}</p>${!ok&&c.round===1?'<p class="note">This one will come back after the first pass.</p>':""}${!ok&&c.round>1?'<p class="note">This one will come back again.</p>':""}</div><div class="row2"><span></span><button class="btn pri" id="nx">${last?"Continue":"Next question"}</button></div>`;
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3 class="${ok?"good":""}" style="${ok?"":"color:var(--bad)"}">${ok?"Correct":"Not quite"}</h3>${ok?"":`<p><b>Answer: ${esc(q[1][0])}</b></p>`}<p>${esc(q[2])}</p>${ok?`<p class="extra"><b>Bonus fact:</b> ${esc(q[3])}</p>`:`<p class="extra"><b>Remember it:</b> ${esc(q[4])}</p>`}${!ok&&c.round===1?'<p class="note">This one will come back after the first pass.</p>':""}${!ok&&c.round>1?'<p class="note">This one will come back again.</p>':""}</div><div class="row2"><span></span><button class="btn pri" id="nx">${last?"Continue":"Next question"}</button></div>`;
   $("nx").addEventListener("click",next);$("nx").focus({preventScroll:true});
 }
 $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");const c=S.cur;if(!b||c.pick>=0)return;
@@ -343,7 +625,7 @@ function summary(r){show("sum");window.scrollTo({top:0});const qs=setQs(r.id);
   $("sTitle").textContent=setName(r.id);$("sFirst").textContent=r.first+"/"+r.n;
   $("stats").innerHTML=`<div><b>${r.missed}</b><span>missed on first pass</span></div><div><b>${r.missed?r.kept+"/"+r.missed:"None"}</b><span>right on the first re-quiz</span></div><div><b>${r.rounds===1?"1":r.rounds}</b><span>${r.rounds===1?"round needed":"rounds to get every one"}</span></div>`;
   $("sMsg").textContent=!r.missed?"Perfect first pass. Try the other set for this topic.":r.kept===r.missed?"Everything you missed stuck on the re-quiz. Come back to this set in a few days to make sure it lasts.":"Some answers took more than one try. Review the ones below, then redo this set in a day or two.";
-  const item=qi=>{const q=qs[qi];return`<div class="item"><p><b>${esc(q[0])}</b></p><p class="good">${esc(q[1][0])}</p><p>${esc(q[2])}</p></div>`};
+  const item=qi=>{const q=qs[qi];return`<div class="item"><p><b>${esc(q[0])}</b></p><p class="good">${esc(q[1][0])}</p><p>${esc(q[2])}</p><p><b>Remember it:</b> ${esc(q[4])}</p></div>`};
   $("sList").innerHTML=(r.shaky.length?`<h2>Still shaky: review these</h2><div class="card"><div class="cb">${r.shaky.map(item).join("")}</div></div>`:"")+(r.learned.length?`<h2>Learned this session</h2><div class="card"><div class="cb">${r.learned.map(item).join("")}</div></div>`:"");
   const sh=qi=>qs[qi][0].length>70?qs[qi][0].slice(0,67)+"...":qs[qi][0];
   r.text=`ALAT drill: ${setName(r.id)}\nFirst pass: ${r.first}/${r.n}\nRe-quiz: ${r.missed?r.kept+"/"+r.missed+" right on first re-quiz, all correct after "+r.rounds+" rounds":"nothing missed"}`+(r.shaky.length?"\nStill shaky:\n- "+r.shaky.map(sh).join("\n- "):"");S.last=r;save()}

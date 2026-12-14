@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALAT memory sets</title>
+<meta name="description" content="Mnemonic drills for the ALAT exam: groups of related facts with memory hooks, drilled in both directions with a re-quiz on misses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient coach. IDEA: a cage-card rack of memory cards; each set is a reference card you study, then drill.
+   PICTURE: the study card (table + hook) and the live drill card. COLOUR/TYPE: white, lab teal, cage-card yellow; Atkinson Hyperlegible + Barlow Condensed.
+   LAYOUT: one column; grid of set cards; study table; drill; summary. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0e1617);--card:light-dark(#fff,#162224);--ink:light-dark(#122022,#e7eeee);--soft:light-dark(#566668,#9fb1b3);--teal:light-dark(#0b5d63,#5cc2c8);--yel:light-dark(#ffd84a,#e8c33a);--line:light-dark(#d5dddd,#2a3a3c);--good:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px) 64px}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a{color:var(--teal);font-weight:700}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top h1{font-size:clamp(32px,6vw,46px)}.top p{margin:4px 0 6px;color:var(--soft);font-size:15px}
+.links{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);overflow:hidden;position:relative;margin-bottom:14px}
+.card::before{content:"";position:absolute;top:0;left:50%;width:64px;height:10px;margin-left:-32px;background:var(--line);border-radius:0 0 8px 8px}
+.ch{background:var(--yel);color:#1c1a08;padding:18px 20px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600}
+.cb{padding:18px 20px}
+.btn{border:1.5px solid var(--teal);background:transparent;color:var(--teal);padding:0 18px;font-weight:700}
+.btn.pri{background:var(--teal);color:var(--card)}
+.note{font-size:14px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.set{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.set b{font-size:17px}.set span{font-size:13px;color:var(--soft)}.set.done{border-color:var(--good)}.set.prog{border-color:#d39b00}
+.row2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+<header class="top"><h1>ALAT memory sets</h1><p>Groups of related facts that are easy to mix up, each with a memory hook. Study the card, then drill it both ways.</p></header>
+<nav class="links"><a href="../">Diagnostic test</a><a href="../exam/">Practice exam</a><a href="../drills/">Drill sets</a></nav>
+
+<section id="home">
+  <div class="card hide" id="resumeCard"><div class="ch"><span>Drill in progress</span></div>
+    <div class="cb"><p style="margin:0 0 12px" id="resumeTxt"></p><button class="btn pri" id="resumeBtn">Resume</button></div></div>
+  <div class="card"><div class="cb"><p style="margin:0"><b>How it works:</b> open a set and read the memory hook and the table. Then drill it. Each fact is asked both ways, for example "mouse gestation?" and "which species has a 19 to 21 day gestation?" Anything you miss comes back until you get it.</p>
+    <p class="note" style="margin:10px 0 0">Progress saves automatically on this device.</p></div></div>
+  <div class="grid" id="list"></div>
+</section>
+
+<style>
+.hook{font-size:18px;background:color-mix(in srgb,var(--yel) 22%,var(--card));border-left:5px solid var(--yel);padding:12px 16px;border-radius:8px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:700}td:first-child{font-weight:700}td.h{color:var(--soft);font-size:14px}
+@media(max-width:600px){thead{display:none}tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}}
+</style>
+<section id="study" class="hide">
+  <div class="card"><div class="ch"><span id="stTitle"></span><span id="stCount"></span></div>
+    <div class="cb"><p class="hook" id="stHook"></p><table><thead><tr><th id="c1"></th><th id="c2"></th><th>Memory hook</th></tr></thead><tbody id="stRows"></tbody></table>
+      <div class="row2"><button class="btn" id="stBack">All sets</button><button class="btn pri" id="stGo">Drill this set</button></div></div></div>
+</section>
+
+<style>
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--soft);margin-bottom:8px}
+.rail{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}.rail i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.q{font-size:clamp(19px,2.6vw,22px);font-weight:700;margin:0 0 16px;line-height:1.35}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.opt:hover:not(:disabled){border-color:var(--teal)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.fb{border-radius:12px;padding:14px 16px;margin-top:6px;border:2px solid}.fb.ok{border-color:var(--good)}.fb.no{border-color:var(--bad)}.fb h3{margin:0 0 4px;font-size:18px}.fb p{margin:4px 0}
+.round{font-size:13px;font-weight:700;background:var(--card);color:var(--teal);border:1.5px solid var(--teal);border-radius:20px;padding:2px 10px}
+</style>
+<section id="drill" class="hide">
+  <div class="bar"><span id="dTitle"></span><button class="btn" id="quit" style="min-height:36px;padding:0 12px;font-size:14px">Save and exit</button></div>
+  <div class="rail"><i id="prog"></i></div>
+  <div class="card" id="qCard"><div class="ch"><span id="dCount"></span><span class="round" id="dRound"></span></div>
+    <div class="cb"><p class="q" id="qt"></p><div id="opts"></div><div id="fb"></div></div></div>
+  <div class="card hide" id="between"><div class="ch"><span id="bTitle"></span></div>
+    <div class="cb"><p class="hook" id="bHook"></p><p style="margin:0" id="bTxt"></p><div class="row2"><span></span><button class="btn pri" id="bGo"></button></div></div></div>
+</section>
+
+<style>.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(56px,12vw,84px);font-weight:700;line-height:1;color:var(--teal)}</style>
+<section id="sum" class="hide">
+  <div class="card"><div class="ch"><span id="sTitle"></span><span>Done</span></div>
+    <div class="cb"><div class="big" id="sFirst"></div><p class="note" style="margin:2px 0 10px">correct on the first pass</p><p style="margin:0" id="sMsg"></p>
+      <div class="row2"><button class="btn" id="sHome">All sets</button><button class="btn" id="sStudy">Review this card</button><button class="btn pri" id="sCopy">Copy results to send</button></div><p class="note" id="cMsg"></p></div></div>
+</section>
+</div>
+<script>
+{
+// Each set: id, title, mnemonic (the whole-set hook), cols [left label, right label],
+// f(a) forward question, r(b) reverse question (omit r to ask forward only), pairs [[left, right, per-item hook]]
+const SETS=[
+{id:"gest",title:"Gestation periods",mnemonic:"Shortest to longest: Hamster, Mouse, Rat, Gerbil, Rabbit, Guinea pig. \"Hungry Mice Race Gerbils; Rabbits Graze.\" Every step up the list adds a few days, until the guinea pig jumps to about two months.",cols:["Species","Gestation"],
+f:a=>`About how long is gestation in the ${a}?`,r:b=>`Which species has a gestation of ${b}?`,pairs:[
+["hamster","about 16 days","Hamster = sweet sixteen."],
+["mouse","19 to 21 days","Mouse: about three weeks, around 20."],
+["rat","21 to 23 days","Rat is a bit bigger than a mouse, so a few more days."],
+["gerbil","24 to 26 days","Gerbil: about 25, a quarter of 100."],
+["rabbit","about 31 days","Rabbit: about a month."],
+["guinea pig","59 to 72 days","Guinea pig: about two months, so pups are born ready to run."]]},
+{id:"temp",title:"Temperatures to know",mnemonic:"Climb the thermometer: room in the 70s, mice want 86, the cage washer hits 180, the autoclave hits 250. \"70s room, 86 mouse, 180 wash, 250 steam.\"",cols:["What","Temperature"],
+f:a=>`What is the temperature for the ${a}?`,r:b=>`Which of these is ${b}?`,pairs:[
+["recommended rodent room range","68 to 79°F (20 to 26°C)","Room = comfortable for people in a sweater: the 70s."],
+["mouse comfort zone (thermoneutral)","about 86°F (30°C)","Mice like it hot: 30°C, which is why nests matter."],
+["cage washer final rinse","180°F (82°C)","180 = sanitize. Washer is hot, but under boiling in Celsius terms."],
+["steam autoclave","250°F (121°C)","250 = sterilize. Steam under pressure beats boiling."]]},
+{id:"air",title:"Air pressure and traffic flow",mnemonic:"Positive pushes germs out, so it protects what is inside (barrier). Negative pulls air in, so it keeps germs inside (containment). People and supplies always go clean to dirty, never back.",cols:["Situation","Answer"],
+f:a=>`${a}?`,pairs:[
+["A barrier room for immunodeficient mice is kept at what pressure","Positive","Positive protects the precious mice inside."],
+["A room holding animals with an infectious disease is kept at what pressure","Negative","Negative keeps the nasty stuff in."],
+["Which way should people and supplies move through a facility","Clean areas to dirty areas","Clean to dirty, never back."],
+["A tissue at the door gap is pulled INTO the room. The room is at what pressure","Negative","Air flows toward lower pressure."]]},
+{id:"3rs",title:"The 3 Rs",mnemonic:"Swap it, shrink it, soften it. Replacement swaps animals for other methods, Reduction shrinks the numbers, Refinement softens the pain. Russell and Burch, 1959.",cols:["R","Meaning"],
+f:a=>`What does ${a} mean?`,r:b=>`Which R means ${b}?`,pairs:[
+["Replacement","using non-animal methods, such as cell cultures or computer models","Replace = swap animals out."],
+["Reduction","using the fewest animals needed for valid results","Reduce = shrink the number."],
+["Refinement","changing methods to reduce pain and distress","Refine = soften the experience."]]},
+{id:"pain",title:"USDA pain categories",mnemonic:"B = Bred and held. C = Calm (momentary pain, no drugs). D = Drugs relieve it. E = Extreme (not relieved). The letters climb as pain goes up.",cols:["Category","Meaning"],
+f:a=>`What does USDA ${a} mean?`,r:b=>`Which USDA category is ${b}?`,pairs:[
+["Category B","animals bred, held or conditioned, but not yet used","B = Bred."],
+["Category C","no more than momentary pain, with no drugs needed","C = Calm."],
+["Category D","pain or distress relieved with anesthetics or analgesics","D = Drugs."],
+["Category E","pain or distress not relieved with drugs","E = Extreme."]]},
+{id:"agency",title:"Who's in charge of what",mnemonic:"Pair each rule with its referee. USDA runs the AWA. OLAW runs PHS Policy. The Guide comes from the National Research Council. AAALAC is voluntary. OSHA protects workers, the FDA runs GLP, the EPA labels disinfectants, AVMA sets euthanasia guidelines, and AALAS certifies technicians.",cols:["Topic","Responsible group"],
+f:a=>`Who is responsible for ${a}?`,r:b=>`What is ${b} responsible for?`,pairs:[
+["enforcing the Animal Welfare Act","USDA (APHIS)","AWA and USDA: both are about animals in the U.S. Department of Agriculture."],
+["administering PHS Policy","OLAW, at NIH","OLAW = Office of Laboratory Animal Welfare, for PHS-funded work."],
+["publishing the Guide for the Care and Use of Laboratory Animals","National Research Council","The Guide comes from the National Academies."],
+["voluntary program accreditation","AAALAC International","AAALAC = the gold star you choose to earn."],
+["workplace safety","OSHA","OSHA = Occupational Safety and Health."],
+["Good Laboratory Practice (GLP) rules","FDA","GLP studies support drugs, so the FDA."],
+["registering disinfectants and their labels","EPA","EPA = environment and chemicals."],
+["guidelines for euthanasia methods","AVMA","AVMA = the veterinarians' association."],
+["technician certification (ALAT, LAT, LATG)","AALAS","AALAS = your exam."]]},
+{id:"route",title:"Injection and dosing routes",mnemonic:"Read the Latin: intra = into, sub = under, per os = by mouth. IV vein, IP belly cavity, SC under skin, IM muscle, ID in the skin, PO mouth.",cols:["Route","Where it goes"],
+f:a=>`Where does an ${a} dose go?`,r:b=>`Which route goes ${b}?`,pairs:[
+["IV (intravenous)","into a vein","Intra-venous = into the vein."],
+["IP (intraperitoneal)","into the abdominal cavity","Peritoneum = lining of the belly."],
+["SC or SQ (subcutaneous)","under the skin","Sub = under, cutaneous = skin."],
+["IM (intramuscular)","into a muscle","Intra-muscular = into the muscle."],
+["ID (intradermal)","into the layers of the skin","Dermis = skin; makes a small bleb."],
+["PO (per os)","by mouth","Os = mouth, as in oral."]]},
+{id:"freq",title:"Dosing frequency abbreviations",mnemonic:"Count in Latin: s.i.d. = semel (once), b.i.d. = bis (twice), t.i.d. = ter (three), q.i.d. = quater (four). p.r.n. = pro re nata, as needed.",cols:["Abbreviation","Meaning"],
+f:a=>`What does ${a} mean on a treatment order?`,r:b=>`Which abbreviation means ${b}?`,pairs:[
+["s.i.d. (or q.d.)","once a day","s = single."],
+["b.i.d.","twice a day","b = bi = two, like a bicycle."],
+["t.i.d.","three times a day","t = three, like a tricycle."],
+["q.i.d.","four times a day","q = quad = four."],
+["p.r.n.","as needed","p.r.n. = pain relief if needed."]]},
+{id:"zoo",title:"Zoonoses and their sources",mnemonic:"Match the bug to the animal: Herpes B and TB with primates, LCMV with mice and hamsters, rat bite fever with rats, Q fever with sheep and goats, hantavirus with wild rodents, ringworm is a fungus from many species.",cols:["Disease","Main animal source"],
+f:a=>`${a} is mainly linked to which animals?`,r:b=>`Which zoonosis is mainly linked to ${b}?`,pairs:[
+["Herpes B virus","macaque monkeys","B for Bad bite from a macaque."],
+["LCMV","mice and hamsters","LCMV hides in healthy-looking mice and hamsters."],
+["Rat bite fever","rats","It's in the name."],
+["Q fever","sheep and goats","Q fever: birth fluids of sheep and goats."],
+["Hantavirus","wild rodents such as deer mice","Hanta = wild rodents, which is why pest control matters."],
+["Tuberculosis","nonhuman primates (and people)","Primates and TB tests go together."]]},
+{id:"dis",title:"Diseases and their causes",mnemonic:"Each species has a classic problem: rabbits get snuffles (Pasteurella), guinea pigs get scurvy (no vitamin C), young rats get ringtail (low humidity), rats chatter from Mycoplasma, hamsters get wet tail, and Tyzzer's is Clostridium piliforme.",cols:["Condition","Cause"],
+f:a=>`What causes ${a}?`,r:b=>`Which condition is caused by ${b}?`,pairs:[
+["snuffles in rabbits","Pasteurella multocida","Snuffles = sniffles; Pasteurella."],
+["scurvy in guinea pigs","vitamin C deficiency","Guinea pigs can't make vitamin C."],
+["ringtail in young rats","low humidity","Ring of dryness on the tail."],
+["chattering breathing in rats","Mycoplasma pulmonis","Pulmonis = lungs."],
+["Tyzzer's disease","Clostridium piliforme","Tyzzer's = spore-forming Clostridium."],
+["head tilt in rabbits","ear infection or Encephalitozoon cuniculi","Cuniculi = rabbit."]]},
+{id:"quirk",title:"Species quirks",mnemonic:"One famous fact per animal: rat, no gallbladder and can't vomit. Guinea pig, needs vitamin C. Rabbit, eats cecotropes and ovulates when mated. Hamster, cheek pouches and lives alone. Gerbil, little urine and may have seizures. Nude mouse, no thymus.",cols:["Animal","Quirk"],
+f:a=>`Which fact belongs to the ${a}?`,r:b=>`Which animal ${b}?`,pairs:[
+["rat","has no gallbladder and cannot vomit","Rats: no gallbladder, no vomiting."],
+["guinea pig","needs vitamin C in its diet","Guinea pig = vitamin C."],
+["rabbit","eats cecotropes and ovulates when mated","Rabbit: re-eats night pellets."],
+["Syrian hamster","has cheek pouches and is housed alone as an adult","Hamster = loner with a backpack."],
+["gerbil","makes very little urine and may have seizures","Desert gerbil saves water."],
+["nude mouse","has no thymus, so it has very few T cells","Nude = no hair, no thymus."]]},
+{id:"birth",title:"Reproduction terms",mnemonic:"Pair the word with the picture: kindling (rabbits giving birth), precocial (born ready), altricial (born helpless), postpartum estrus (pregnant again right away), induced ovulator (mating triggers eggs), Whitten (male scent syncs females), Bruce (strange male ends pregnancy).",cols:["Term","Meaning"],
+f:a=>`What does "${a}" mean?`,r:b=>`Which term means ${b}?`,pairs:[
+["kindling","a rabbit giving birth","Kindling, kits."],
+["precocial","born furred with eyes open, ready to move","Precocial = precocious = advanced."],
+["altricial","born hairless and helpless, with eyes closed","Altricial pups need all the care."],
+["postpartum estrus","able to become pregnant again right after giving birth","Post-partum = after birth."],
+["induced ovulator","mating triggers the release of eggs","Rabbits: mating induces ovulation."],
+["Whitten effect","male scent synchronizes female estrous cycles","Whitten: male scent winds up the cycles."],
+["Bruce effect","a strange male's scent ends an early pregnancy","Bruce = bruised pregnancy."]]},
+{id:"clean",title:"Cleaning and sterilizing",mnemonic:"Know what each tool proves or kills. Sterilization kills everything, spores included. Sanitization lowers germs to safe levels. Quats can't kill spores; chlorine dioxide can. Tape proves heat, spores prove sterility. Bleach never meets ammonia.",cols:["Item","Key fact"],
+f:a=>`What is the key fact about ${a}?`,r:b=>`Which of these ${b}?`,pairs:[
+["sterilization","kills all microorganisms, including spores","Sterile = nothing alive."],
+["sanitization","reduces microorganisms to safe levels","Sanitize = safe, not sterile."],
+["quaternary ammonium (quats)","does not kill bacterial spores","Quats can't quash spores."],
+["chlorine dioxide","kills bacterial spores (sporicidal)","Chlorine dioxide = deep clean."],
+["autoclave tape","shows heat exposure only, not sterility","Tape = touched by heat."],
+["biological indicators","prove sterilization by testing real spores","Spores survive = cycle failed."],
+["bleach","must never be mixed with ammonia","Bleach + ammonia = toxic gas."]]},
+{id:"acr",title:"Safety acronyms",mnemonic:"RACE when there's a fire: Rescue, Alarm, Contain, Extinguish or Evacuate. PASS for the extinguisher: Pull, Aim, Squeeze, Sweep.",cols:["Letter","Stands for"],
+f:a=>`In ${a}, what does the letter stand for?`,pairs:[
+["RACE, the R","Rescue","People first."],
+["RACE, the A","Alarm","Pull the alarm."],
+["RACE, the C","Contain","Close doors to contain it."],
+["RACE, the E","Extinguish or evacuate","Fight it if small, or leave."],
+["PASS, the P","Pull the pin","Pin first."],
+["PASS, the A","Aim at the base of the fire","Aim low, at the fuel."],
+["PASS, the first S","Squeeze the handle","Squeeze to spray."],
+["PASS, the final S","Sweep side to side","Sweep the base."]]},
+{id:"math",title:"Numbers and formulas",mnemonic:"Five tools for any dose problem: 1 kg = 1,000 g; 1 kg = 2.2 lb; 1 mL = 1 cc; blood is about 7% of body weight; volume to give = dose ÷ concentration.",cols:["Need","Rule"],
+f:a=>`What is the rule for ${a}?`,r:b=>`Which conversion is "${b}"?`,pairs:[
+["kilograms to grams","1 kg = 1,000 g","Kilo = thousand."],
+["kilograms to pounds","1 kg = 2.2 lb","Kilos are heavier: multiply by 2.2."],
+["mL and cc","1 mL = 1 cc","Same amount, two names."],
+["rodent blood volume","about 7% of body weight","Seven for blood."],
+["how much drug to draw up","dose ÷ concentration","What you want ÷ what you have."],
+["Celsius to Fahrenheit","°C × 1.8 + 32","Double it, subtract 10%, add 32."]]}
+];
+
+const KEY="alat-memory-v1",L="ABCD",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+let S={hist:{},cur:null};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.hist)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const get=id=>SETS.find(s=>s.id===id);
+const show=v=>["home","study","drill","sum"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+function items(set){const out=[];set.pairs.forEach((p,i)=>{out.push(i*2);if(set.r)out.push(i*2+1)});return out}
+function build(set,code){const i=code>>1,rev=code&1,p=set.pairs[i];
+  const prompt=rev?set.r(p[1]):set.f(p[0]),ans=rev?p[0]:p[1],col=rev?0:1;
+  const others=[...new Set(set.pairs.map(x=>x[col]).filter(v=>v!==ans))];
+  return{prompt:cap(prompt),ans,hook:p[2],opts:shuf([ans,...shuf(others).slice(0,3)])}}
+function home(){show("home");window.scrollTo({top:0});const c=S.cur;$("resumeCard").classList.toggle("hide",!c);
+  if(c)$("resumeTxt").textContent=get(c.id).title+" · "+(c.round===1?"first pass":"re-quiz round "+(c.round-1))+", question "+(c.pos+1)+" of "+c.queue.length;
+  $("list").innerHTML=SETS.map(s=>{const h=S.hist[s.id],ip=S.cur&&S.cur.id===s.id;
+    return`<button class="set${ip?" prog":h?" done":""}" data-id="${s.id}"><b>${esc(s.title)}</b><span>${s.pairs.length} facts · ${items(s).length} questions</span><span>${ip?"In progress":h?`Last: ${h.first}/${h.total} first pass${h.runs>1?` · best ${h.best}/${h.total}`:""}`:"Not started"}</span></button>`}).join("")}
+$("list").addEventListener("click",e=>{const b=e.target.closest(".set");if(b)study(b.dataset.id)});
+let sid=null;
+function study(id){sid=id;const s=get(id);show("study");window.scrollTo({top:0});
+  $("stTitle").textContent=s.title;$("stCount").textContent=s.pairs.length+" facts";$("stHook").textContent=s.mnemonic;
+  $("c1").textContent=s.cols[0];$("c2").textContent=s.cols[1];
+  $("stRows").innerHTML=s.pairs.map(p=>`<tr><td>${esc(cap(p[0]))}</td><td>${esc(cap(p[1]))}</td><td class="h">${esc(p[2])}</td></tr>`).join("");
+  $("stGo").textContent=S.cur&&S.cur.id===id?"Resume drill":"Drill this set"}
+$("stBack").addEventListener("click",home);
+$("stGo").addEventListener("click",()=>{if(S.cur&&S.cur.id===sid){drill();return}
+  if(S.cur&&!$("stGo").dataset.sure){$("stGo").dataset.sure=1;$("stGo").textContent="Tap again: replaces your unfinished drill";return}
+  delete $("stGo").dataset.sure;start(sid)});
+$("resumeBtn").addEventListener("click",drill);
+function start(id){const s=get(id),q=shuf(items(s));S.cur={id,round:1,queue:q,pos:0,pick:-1,first:[],again:[],tries:{},q:{}};prep();save();drill()}
+function prep(){const c=S.cur,s=get(c.id);c.q={};c.queue.forEach(k=>c.q[k]=build(s,k))}
+function drill(){show("drill");$("between").classList.add("hide");$("qCard").classList.remove("hide");render();window.scrollTo({top:0})}
+function render(){const c=S.cur,s=get(c.id),k=c.queue[c.pos],q=c.q[k];
+  $("dTitle").textContent=s.title;$("dCount").textContent=(c.round===1?"Question ":"Re-quiz ")+(c.pos+1)+" of "+c.queue.length;
+  $("dRound").textContent=c.round===1?"First pass":"Round "+c.round;$("prog").style.width=(c.pos+(c.pick>=0?1:0))/c.queue.length*100+"%";
+  $("qt").textContent=q.prompt;const ans=c.pick>=0,ri=q.opts.indexOf(q.ans);
+  $("opts").innerHTML=q.opts.map((o,j)=>`<button class="opt${ans&&j===ri?" right":""}${ans&&j===c.pick&&j!==ri?" wrong":""}" data-j="${j}"${ans?" disabled":""}><b>${L[j]}.</b><span>${esc(cap(o))}</span></button>`).join("");
+  if(!ans){$("fb").innerHTML="";return}const ok=c.pick===ri;
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3 style="color:${ok?"var(--good)":"var(--bad)"}">${ok?"Correct":"Not quite"}</h3>${ok?"":`<p><b>Answer: ${esc(cap(q.ans))}</b></p>`}<p><b>Remember it:</b> ${esc(q.hook)}</p>${ok?"":`<p class="note">This one will come back.</p>`}</div><div class="row2"><span></span><button class="btn pri" id="nx">${c.pos===c.queue.length-1?"Continue":"Next question"}</button></div>`;
+  $("nx").addEventListener("click",next);$("nx").focus({preventScroll:true})}
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt"),c=S.cur;if(!b||c.pick>=0)return;c.pick=+b.dataset.j;
+  const k=c.queue[c.pos],ok=c.q[k].opts[c.pick]===c.q[k].ans;c.tries[k]=(c.tries[k]||0)+1;if(!ok)(c.round===1?c.first:c.again).push(k);
+  save();render();$("fb").scrollIntoView({behavior:"smooth",block:"nearest"})});
+function next(){const c=S.cur;c.pick=-1;c.pos++;if(c.pos<c.queue.length){save();render();return}
+  const miss=c.round===1?c.first:c.again;if(!miss.length){finish();return}
+  c.round++;c.queue=shuf(miss);c.again=[];c.pos=0;prep();save();
+  $("qCard").classList.add("hide");$("between").classList.remove("hide");$("bHook").textContent=get(c.id).mnemonic;
+  $("bTitle").textContent=c.round===2?"First pass complete":"Round "+(c.round-1)+" complete";
+  $("bTxt").textContent=c.round===2?`${c.first.length} to re-quiz. Read the memory hook again, then let's see if they stuck.`:`${c.queue.length} still need work. Read the hook once more and try again.`;
+  $("bGo").textContent=c.round===2?"Start the re-quiz":"Try them again";window.scrollTo({top:0})}
+$("bGo").addEventListener("click",drill);
+$("quit").addEventListener("click",()=>{save();home()});
+function finish(){const c=S.cur,s=get(c.id),n=items(s).length,first=n-c.first.length,h=S.hist[c.id]||{runs:0,best:0};
+  S.hist[c.id]={first,total:n,runs:h.runs+1,best:Math.max(h.best,first),rounds:c.round,when:Date.now()};
+  const shaky=[...new Set(c.first.filter(k=>(c.tries[k]||0)>2).map(k=>s.pairs[k>>1][0]))];
+  S.last={id:c.id,first,n,rounds:c.round,missed:c.first.length,shaky};S.cur=null;save();summary()}
+function summary(){const r=S.last,s=get(r.id);show("sum");window.scrollTo({top:0});sid=r.id;
+  $("sTitle").textContent=s.title;$("sFirst").textContent=r.first+"/"+r.n;
+  $("sMsg").textContent=!r.missed?"Perfect. Come back in a few days to make sure it lasts.":r.rounds===2?"Everything you missed stuck on the re-quiz. Redo this set in a couple of days.":"Still shaky: "+r.shaky.map(cap).join(", ")+". Review the card, then redo this set tomorrow.";
+  r.text=`ALAT memory set: ${s.title}\nFirst pass: ${r.first}/${r.n}\n`+(r.missed?`Missed ${r.missed}, all correct after ${r.rounds} rounds`:"Nothing missed")+(r.shaky.length?`\nStill shaky: ${r.shaky.join(", ")}`:"")}
+$("sHome").addEventListener("click",home);$("sStudy").addEventListener("click",()=>study(S.last.id));
+$("sCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(S.last.text);$("cMsg").textContent="Copied. Paste it into a text or email."}catch(e){$("cMsg").textContent=S.last.text}});
+if(S.cur)drill();else home();
+}
+</script>
+</body>
+</html>
