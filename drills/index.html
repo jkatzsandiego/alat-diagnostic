@@ -54,8 +54,10 @@ a{color:var(--teal);font-weight:700}
     <div class="cb"><p style="margin:0 0 12px" id="resumeTxt"></p><button class="btn pri" id="resumeBtn">Resume</button></div></div>
   <div class="card"><div class="cb">
     <p style="margin:0"><b>How it works:</b> answer each question and see right away whether you got it. A right answer earns a bonus fact for future tests. A wrong answer shows the correct one, why, and a way to remember it. After the first pass, every question you missed comes back in a new order to check that it stuck. Anything missed again keeps coming back until you get it.</p>
+    <p style="margin:10px 0 0"><b>Where it comes from:</b> each answer shows where the topic sits on the official AALAS ALAT Exam Content Outline, how much of the exam that area covers, and the likely chapter of the ALAT manual. If a question seems wrong or off-topic, click "Doubt this question" and it goes on a list you can send.</p>
     <p class="note" style="margin:10px 0 0">Topics are listed from your lowest to highest score on your Dec 13 practice exam. Start at the top. Progress saves automatically on this device.</p>
   </div></div>
+  <div class="card hide" id="doubtCard"><div class="ch"><span>Questions you doubted</span><span id="dbN"></span></div><div class="cb"><div id="dbList"></div><div class="row2"><span class="note" id="dbMsg"></span><button class="btn pri" id="dbCopy">Copy the list to send</button></div></div></div>
   <div id="rack"></div>
 </section>
 
@@ -71,6 +73,7 @@ a{color:var(--teal);font-weight:700}
 .fb.ok{border-color:var(--good)}.fb.no{border-color:var(--bad)}
 .fb h3{margin:0 0 4px;font-size:18px}.fb p{margin:4px 0}.extra{margin-top:10px!important;padding-top:8px;border-top:1px dashed var(--line)}
 .row2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.src{font-size:14px;color:var(--soft);margin-top:10px!important}.dbt{border-color:var(--line);color:var(--soft);font-weight:400;font-size:14px}.dbt.on{border-color:var(--bad);color:var(--bad)}
 .round{display:inline-block;font-size:13px;font-weight:700;background:var(--card);color:var(--teal);border:1.5px solid var(--teal);border-radius:20px;padding:2px 10px}
 </style>
 <section id="drill" class="hide">
@@ -559,18 +562,38 @@ reg:[[
 ]]};
 TOPICS.forEach(t=>t.sets.forEach((s,n)=>{s.forEach((q,i)=>q.push(FX[t.id][n][i][0],FX[t.id][n][i][1]));NEW[t.id][n].forEach(q=>s.push(q))}));
 
+// Official ALAT Exam Content Outline (AALAS, revised 10/2024) subdomains, and 2018 ALAT Training Manual chapter titles.
+const ECO={ID:"Identification of Animals (7 to 11% of the exam)",SP:"Species Specifics (7 to 11% of the exam)",BR:"Breeding (3 to 7% of the exam)",NU:"Nutrition (4 to 8% of the exam)",HP:"Husbandry Practices (17 to 21% of the exam)",SA:"Sanitation, Disease Prevention and Control (12 to 16% of the exam)",CL:"Clinical, Health and Research Procedures (4 to 8% of the exam)",FC:"Formulas and Calculations (1 to 5% of the exam)",AW:"Animal Welfare (7 to 11% of the exam)",DR:"Documentation and Record Maintenance (2 to 6% of the exam)",FO:"Facilities Operations and Management (0 to 4% of the exam)",OH:"Occupational Health and Safety (2 to 6% of the exam)",EM:"Employee Management and Training (0 to 3% of the exam)"};
+const CH={1:"The Field of Laboratory Animal Science",2:"The Animal Research Environment",3:"Facility Security and Emergencies",4:"Occupational Health and Safety",5:"Facility Equipment",6:"Caging Systems",7:"The Laboratory Animal Environment",8:"Housekeeping Tasks and Contamination Control",9:"Feed and Nutrition",10:"Husbandry",11:"Animal Procurement and Quarantine",12:"Medications",13:"Colony Health Surveillance",14:"Euthanasia",15:"Introduction to Science and Metrics",16:"Experimental Design and Methodology",17:"Heredity and Breeding",18:"Mice",19:"Rats",20:"Hamsters",21:"Gerbils",22:"Guinea Pigs",23:"Rabbits",28:"Nonhuman Primates"};
+const TAG={
+tec:["HP:19 HP:23 X:0 X:0 X:0 X:0 X:0 CL:12 CL:12 ID:10 FC:15 FC:15 CL:12 ID:10 ID:10 HP:23 CL:12 CL:12 FC:15 FC:15",
+     "FC:15 CL:12 CL:12 CL:12 CL:12 X:0 X:0 OH:4 CL:12 HP:10 DR:10 ID:10 HP:18 CL:12 CL:12 CL:12 X:0 CL:14 FC:15 FC:15"],
+bio:["BR:19 SP:18 SP:19 BR:18 BR:23 BR:23 SP:22 SP:20 SP:21 X:0 X:0 SP:23 SP:18 SP:18 BR:20 BR:23 SP:22 SP:21 SP:19 SP:18",
+     "SP:23 ID:18 SP:19 BR:22 SP:20 SP:18 SP:23 ID:17 BR:17 BR:17 SP:18 NU:9 SP:23 SP:23 SP:18 BR:22 SP:20 SP:19 SP:23 SP:21"],
+hus:["HP:10 NU:9 NU:9 NU:9 NU:6 NU:9 NU:10 HP:6 HP:6 HP:6 HP:7 HP:10 HP:7 HP:7 FO:7 HP:23 AW:10 FO:7 AW:11 NU:9",
+     "NU:23 SP:22 AW:21 HP:7 DR:10 DR:10 HP:11 BR:17 BR:17 BR:17 HP:10 AW:10 HP:23 NU:9 HP:6 SA:8 DR:17 HP:7 NU:10 HP:6"],
+hea:["CL:19 X:0 X:0 CL:23 CL:23 CL:18 CL:18 CL:18 CL:18 CL:10 CL:13 AW:13 X:0 X:0 CL:13 CL:23 CL:13 CL:13 CL:13 CL:18",
+     "CL:12 X:0 AW:10 DR:2 DR:2 DR:2 CL:14 CL:14 CL:13 CL:13 CL:13 AW:16 CL:13 AW:16 CL:13 CL:13 NU:10 BR:18 CL:13 AW:1"],
+san:["SA:8 SA:8 SA:8 SA:8 SA:5 SA:5 SA:5 HP:6 SA:5 SA:5 SA:9 SA:8 SA:8 SA:5 SA:5 SA:5 SA:5 SA:8 SA:5 SA:8",
+     "OH:4 OH:4 OH:4 SA:8 SA:8 SA:7 OH:4 OH:4 FO:8 SA:5 FO:5 OH:5 FC:8 X:0 OH:4 OH:4 FO:7 SA:8 SA:8 X:0"],
+reg:["AW:2 DR:2 AW:2 AW:2 AW:2 X:0 AW:2 DR:2 DR:2 EM:1 OH:4 OH:4 AW:2 AW:1 X:0 AW:2 DR:2 DR:2 X:0 AW:2",
+     "OH:4 OH:4 OH:4 OH:4 OH:4 OH:4 SA:4 OH:4 OH:4 OH:3 OH:3 FO:3 OH:4 OH:4 OH:4 OH:28 OH:4 OH:4 OH:4 OH:4"]};
+TOPICS.forEach(t=>t.sets.forEach((s,n)=>{const a=TAG[t.id][n].split(" ");s.forEach((q,i)=>{const[c,h]=a[i].split(":");q[5]=c;q[6]=+h})}));
+
 const KEY="alat-drills-v1",L="ABCD",$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S={hist:{},cur:null};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.hist)S=x}catch(e){}
+S.doubt=S.doubt||{};let dbText="";
+const src=q=>`<p class="src">${q[5]==="X"?"<b>Exam outline:</b> not clearly listed in the official ALAT outline. Lower priority.":"<b>Exam outline:</b> "+ECO[q[5]]}${q[6]?"<br><b>Likely manual chapter:</b> "+q[6]+", "+CH[q[6]]:""}</p>`;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const topic=id=>TOPICS.find(t=>t.id===id.split("-")[0]);
 const setQs=id=>{const[t,n]=id.split("-");return topic(id).sets[+n]};
 const setName=id=>topic(id).name+", Set "+(+id.split("-")[1]+1);
 const show=v=>["home","drill","sum"].forEach(x=>$(x).classList.toggle("hide",x!==v));
 function home(){
-  show("home");const c=S.cur;$("resumeCard").classList.toggle("hide",!c);
+  show("home");const c=S.cur;const dl=[];Object.keys(S.doubt).forEach(id=>S.doubt[id].forEach(qi=>dl.push(setName(id)+": "+setQs(id)[qi][0])));$("doubtCard").classList.toggle("hide",!dl.length);$("dbN").textContent=dl.length;$("dbList").innerHTML=dl.map(x=>`<p class="note" style="margin:4px 0">${esc(x)}</p>`).join("");dbText="ALAT drills: questions I doubt\n- "+dl.join("\n- ");$("resumeCard").classList.toggle("hide",!c);
   if(c)$("resumeTxt").textContent=setName(c.id)+" · "+(c.round===1?"first pass":"re-quiz round "+(c.round-1))+", question "+(Math.min(c.pos+1,c.queue.length))+" of "+c.queue.length;
   $("rack").innerHTML=TOPICS.map((t,ti)=>`<div class="card"><div class="ch"><span>${esc(t.name)}</span>${ti<2?'<span class="tag">Start here</span>':""}</div><div class="cb"><div class="sets">${t.sets.map((s,n)=>{const id=t.id+"-"+n,h=S.hist[id],ip=S.cur&&S.cur.id===id;
     const line=ip?"In progress":h?`Last: ${h.first}/${h.total} first pass${h.missed?", kept "+h.kept+"/"+h.missed+" on re-quiz":""}`:"Not started";
@@ -581,6 +604,7 @@ $("rack").addEventListener("click",e=>{const b=e.target.closest(".set");if(!b)re
   if(S.cur&&!b.dataset.sure){b.dataset.sure=1;b.querySelector("span:last-child").textContent="Tap again: this replaces your unfinished drill";return}
   start(id)});
 $("resumeBtn").addEventListener("click",()=>drill());
+$("dbCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(dbText);$("dbMsg").textContent="Copied. Paste it into a text or email."}catch(e){$("dbMsg").textContent="Select the list above and copy it."}});
 function start(id){const n=setQs(id).length,order=shuf([...Array(n).keys()]);
   S.cur={id,round:1,queue:order,pos:0,pick:-1,perm:order.map(()=>null),first:[],kept:null,again:[],tries:{},rounds:1};
   newPerms();save();drill()}
@@ -596,8 +620,8 @@ function render(){const c=S.cur,qs=setQs(c.id),qi=c.queue[c.pos],q=qs[qi],p=c.pe
   $("opts").innerHTML=p.map((k,j)=>`<button class="opt${ans&&j===ri?" right":""}${ans&&j===c.pick&&j!==ri?" wrong":""}" data-j="${j}"${ans?" disabled":""}><b>${L[j]}.</b><span>${esc(q[1][k])}</span></button>`).join("");
   if(!ans){$("fb").innerHTML="";return}
   const ok=c.pick===ri,last=c.pos===c.queue.length-1;
-  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3 class="${ok?"good":""}" style="${ok?"":"color:var(--bad)"}">${ok?"Correct":"Not quite"}</h3>${ok?"":`<p><b>Answer: ${esc(q[1][0])}</b></p>`}<p>${esc(q[2])}</p>${ok?`<p class="extra"><b>Bonus fact:</b> ${esc(q[3])}</p>`:`<p class="extra"><b>Remember it:</b> ${esc(q[4])}</p>`}${!ok&&c.round===1?'<p class="note">This one will come back after the first pass.</p>':""}${!ok&&c.round>1?'<p class="note">This one will come back again.</p>':""}</div><div class="row2"><span></span><button class="btn pri" id="nx">${last?"Continue":"Next question"}</button></div>`;
-  $("nx").addEventListener("click",next);$("nx").focus({preventScroll:true});
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3 class="${ok?"good":""}" style="${ok?"":"color:var(--bad)"}">${ok?"Correct":"Not quite"}</h3>${ok?"":`<p><b>Answer: ${esc(q[1][0])}</b></p>`}<p>${esc(q[2])}</p>${ok?`<p class="extra"><b>Bonus fact:</b> ${esc(q[3])}</p>`:`<p class="extra"><b>Remember it:</b> ${esc(q[4])}</p>`}${src(q)}${!ok&&c.round===1?'<p class="note">This one will come back after the first pass.</p>':""}${!ok&&c.round>1?'<p class="note">This one will come back again.</p>':""}</div><div class="row2"><button class="btn dbt${(S.doubt[c.id]||[]).includes(qi)?" on":""}" id="db">${(S.doubt[c.id]||[]).includes(qi)?"Doubted. Click to undo":"Doubt this question"}</button><button class="btn pri" id="nx">${last?"Continue":"Next question"}</button></div>`;
+  $("nx").addEventListener("click",next);$("db").addEventListener("click",()=>{const a=S.doubt[c.id]||(S.doubt[c.id]=[]),k=a.indexOf(qi);if(k<0)a.push(qi);else a.splice(k,1);save();render()});$("nx").focus({preventScroll:true});
 }
 $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");const c=S.cur;if(!b||c.pick>=0)return;
   c.pick=+b.dataset.j;const qi=c.queue[c.pos],ok=c.perms[qi][c.pick]===0;
@@ -628,7 +652,7 @@ function summary(r){show("sum");window.scrollTo({top:0});const qs=setQs(r.id);
   const item=qi=>{const q=qs[qi];return`<div class="item"><p><b>${esc(q[0])}</b></p><p class="good">${esc(q[1][0])}</p><p>${esc(q[2])}</p><p><b>Remember it:</b> ${esc(q[4])}</p></div>`};
   $("sList").innerHTML=(r.shaky.length?`<h2>Still shaky: review these</h2><div class="card"><div class="cb">${r.shaky.map(item).join("")}</div></div>`:"")+(r.learned.length?`<h2>Learned this session</h2><div class="card"><div class="cb">${r.learned.map(item).join("")}</div></div>`:"");
   const sh=qi=>qs[qi][0].length>70?qs[qi][0].slice(0,67)+"...":qs[qi][0];
-  r.text=`ALAT drill: ${setName(r.id)}\nFirst pass: ${r.first}/${r.n}\nRe-quiz: ${r.missed?r.kept+"/"+r.missed+" right on first re-quiz, all correct after "+r.rounds+" rounds":"nothing missed"}`+(r.shaky.length?"\nStill shaky:\n- "+r.shaky.map(sh).join("\n- "):"");S.last=r;save()}
+  r.text=`ALAT drill: ${setName(r.id)}\nFirst pass: ${r.first}/${r.n}\nRe-quiz: ${r.missed?r.kept+"/"+r.missed+" right on first re-quiz, all correct after "+r.rounds+" rounds":"nothing missed"}`+(r.shaky.length?"\nStill shaky:\n- "+r.shaky.map(sh).join("\n- "):"")+((S.doubt[r.id]||[]).length?"\nDoubted:\n- "+S.doubt[r.id].map(sh).join("\n- "):"");S.last=r;save()}
 $("sHome").addEventListener("click",()=>{home();window.scrollTo({top:0})});
 $("sCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(S.last.text);$("cMsg").textContent="Copied. Paste it into a text or email."}catch(e){$("cMsg").textContent=S.last.text}});
 if(S.cur)drill();else home();
